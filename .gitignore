@@ -1,2 +1,6 @@
 # Local analytics dashboard
 web/analitics/
+
+# Node / Vite build artifacts
+node_modules/
+dist/
