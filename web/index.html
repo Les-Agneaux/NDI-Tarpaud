@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LE MUSÉE — Jeu d'Enquête RPG Maker VX Ace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <!-- RPG Top Command Bar -->
+  <header class="rpg-nav">
+    <div class="rpg-nav-inner">
+      <a href="#hero" class="nav-brand">
+        <span class="pixel-cursor">▶</span>
+        <span>LE MUSÉE</span>
+        <span class="tag-vx">VX ACE</span>
+      </a>
+      <nav class="nav-links" aria-label="Navigation principale">
+        <a href="#pitch">L'Enquête</a>
+        <a href="#demo">Démo</a>
+        <a href="#maps">8 Salles</a>
+        <a href="#features">Systèmes</a>
+        <a href="#cta">Jouer</a>
+      </nav>
+      <button id="sfx-toggle" class="rpg-btn small" type="button" aria-pressed="true">
+        ♪ SFX: ON
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO: Title Screen Vibe -->
+    <section id="hero" class="hero-section">
+      <canvas id="museum-sky" aria-hidden="true"></canvas>
+      <div class="hero-content">
+        <div class="rpg-badge">NUIT DE L'INFO 2026 • ÉDITION ENQUÊTE</div>
+        <h1 class="pixel-title" data-text="LE MUSÉE">LE MUSÉE</h1>
+        <p class="hero-subtitle">
+          Un vol mystérieux. 8 salles silencieuses. 25 objets à examiner.<br />
+          <strong>Zéro combat</strong> — uniquement votre sens de l'observation.
+        </p>
+
+        <!-- Pixel Art Diorama Stage -->
+        <div class="diorama rpg-window">
+          <div class="diorama-floor">
+            <div class="sprite-item" title="Vase Antique">🏺</div>
+            <div class="sprite-item" title="Épée Médiévale">⚔️</div>
+            <div class="hero-sprite" aria-hidden="true">
+              <div class="pixel-detective"></div>
+            </div>
+            <div class="sprite-item" title="Tableau Ancien">🖼️</div>
+            <div class="sprite-item" title="Clé du Conservateur">🗝️</div>
+          </div>
+          <div class="diorama-caption">
+            <span class="blink">PRESS START</span> — Explorez avant l'aube (07h00)
+          </div>
+        </div>
+
+        <div class="hero-actions">
+          <a href="#demo" class="rpg-btn primary">▶ Tester l'Inspection</a>
+          <a href="#maps" class="rpg-btn">🗺️ Explorer les 8 Maps</a>
+        </div>
+
+        <div class="hero-stats-bar rpg-window">
+          <div class="stat-slot">
+            <span class="stat-num">0</span>
+            <span class="stat-lbl">Combats</span>
+          </div>
+          <div class="stat-slot">
+            <span class="stat-num">8</span>
+            <span class="stat-lbl">Maps</span>
+          </div>
+          <div class="stat-slot">
+            <span class="stat-num">25</span>
+            <span class="stat-lbl">Objets</span>
+          </div>
+          <div class="stat-slot">
+            <span class="stat-num">2</span>
+            <span class="stat-lbl">Fins</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 1: PITCH & PILLARS -->
+    <section id="pitch" class="section">
+      <div class="section-head">
+        <span class="section-kicker">CHAPITRE 01 // LE CONCEPT</span>
+        <h2>Une Nuit d'Enquête Sans Épée ni Bouclier</h2>
+      </div>
+
+      <div class="pillars-grid">
+        <article class="rpg-window pillar-card">
+          <div class="pillar-icon">🔍</div>
+          <h3>100% Investigation</h3>
+          <p>
+            Un objet inestimable a disparu cette nuit. Pas de monstres ni de grind :
+            examinez chaque vitrine, reliez les indices et démasquez le coupable.
+          </p>
+        </article>
+
+        <article class="rpg-window pillar-card">
+          <div class="pillar-icon">🧩</div>
+          <h3>Énigmes Croisées</h3>
+          <p>
+            Chaque salle renferme une énigme dont la clé se trouve ailleurs dans le musée.
+            Chaque découverte ouvre de nouveaux passages vers la vérité.
+          </p>
+        </article>
+
+        <article class="rpg-window pillar-card">
+          <div class="pillar-icon">📜</div>
+          <h3>Compteur X / 25</h3>
+          <p>
+            Suivez votre progression en temps réel avec le compteur d'objets découverts.
+            Atteindrez-vous la fin complète dans le bureau du conservateur ?
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 2: INTERACTIVE RPG MAKER DEMO -->
+    <section id="demo" class="section">
+      <div class="section-head">
+        <span class="section-kicker">CHAPITRE 02 // DÉMO INTERACTIVE</span>
+        <h2>Testez la « Touche Action »</h2>
+        <p class="section-desc">
+          Cliquez sur les objets exposés ci-dessous comme si vous appuyiez sur <strong>Entrée</strong> dans RPG Maker VX Ace.
+        </p>
+      </div>
+
+      <div class="demo-arena rpg-window">
+        <div class="demo-hud">
+          <div class="hud-left">
+            <span class="hud-label">SALLE ACTUELLE :</span>
+            <span class="hud-val">001 — Hall d'accueil</span>
+          </div>
+          <div class="hud-right">
+            <span class="hud-label">OBJETS DÉCOUVERTS :</span>
+            <span class="hud-counter" id="demo-counter">0 / 25</span>
+          </div>
+        </div>
+
+        <div class="demo-objects">
+          <button class="inspect-btn" data-id="vase" type="button">
+            <span class="obj-emoji">🏺</span>
+            <span class="obj-name">Amphore brisée</span>
+            <span class="obj-status" id="status-vase">Nouveau</span>
+          </button>
+          <button class="inspect-btn" data-id="portrait" type="button">
+            <span class="obj-emoji">🖼️</span>
+            <span class="obj-name">Tableau de travers</span>
+            <span class="obj-status" id="status-portrait">Nouveau</span>
+          </button>
+          <button class="inspect-btn" data-id="journal" type="button">
+            <span class="obj-emoji">📔</span>
+            <span class="obj-name">Registre de garde</span>
+            <span class="obj-status" id="status-journal">Nouveau</span>
+          </button>
+          <button class="inspect-btn" data-id="key" type="button">
+            <span class="obj-emoji">🗝️</span>
+            <span class="obj-name">Clé en laiton</span>
+            <span class="obj-status" id="status-key">Nouveau</span>
+          </button>
+        </div>
+
+        <!-- Classic RPG Maker VX Ace Dialogue Box -->
+        <div class="vx-dialogue" role="region" aria-live="polite">
+          <div class="vx-face" id="vx-face" aria-hidden="true">🕵️</div>
+          <div class="vx-text-wrap">
+            <div class="vx-speaker" id="vx-speaker">Inspecteur</div>
+            <p class="vx-text" id="vx-text">
+              Sélectionnez un objet ci-dessus pour l'examiner et déclencher l'interrupteur local A…
+            </p>
+          </div>
+          <span class="vx-next blink" aria-hidden="true">▼</span>
+        </div>
+
+        <div class="demo-inventory" id="demo-inventory">
+          <span class="inv-label">OBJETS-CLÉS :</span>
+          <span class="inv-empty" id="inv-list">Aucun indice récupéré pour l'instant.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: 8 MAPS FLOORPLAN -->
+    <section id="maps" class="section">
+      <div class="section-head">
+        <span class="section-kicker">CHAPITRE 03 // ARCHITECTURE DU MUSÉE</span>
+        <h2>8 Maps à Parcourir</h2>
+        <p class="section-desc">
+          Cliquez sur une salle du plan pour afficher son thème, son rôle dans l'enquête et ses secrets.
+        </p>
+      </div>
+
+      <div class="maps-layout">
+        <div class="map-grid" id="map-grid">
+          <button class="map-tile active" data-map="001" type="button">
+            <span class="map-id">001</span>
+            <span class="map-name">Hall d'accueil</span>
+          </button>
+          <button class="map-tile" data-map="002" type="button">
+            <span class="map-id">002</span>
+            <span class="map-name">Antiquité</span>
+          </button>
+          <button class="map-tile" data-map="003" type="button">
+            <span class="map-id">003</span>
+            <span class="map-name">Moyen Âge</span>
+          </button>
+          <button class="map-tile" data-map="004" type="button">
+            <span class="map-id">004</span>
+            <span class="map-name">Peinture &amp; Art</span>
+          </button>
+          <button class="map-tile" data-map="005" type="button">
+            <span class="map-id">005</span>
+            <span class="map-name">Sciences</span>
+          </button>
+          <button class="map-tile" data-map="006" type="button">
+            <span class="map-id">006</span>
+            <span class="map-name">Salle Thématique</span>
+          </button>
+          <button class="map-tile secret" data-map="007" type="button">
+            <span class="map-id">007</span>
+            <span class="map-name">Réserves / Sous-sol</span>
+          </button>
+          <button class="map-tile boss" data-map="008" type="button">
+            <span class="map-id">008</span>
+            <span class="map-name">Bureau du Conservateur</span>
+          </button>
+        </div>
+
+        <aside class="rpg-window map-inspector" id="map-inspector">
+          <div class="inspector-head">
+            <span class="map-badge" id="insp-id">MAP 001</span>
+            <span class="map-zone" id="insp-zone">Entrée</span>
+          </div>
+          <h3 id="insp-title">Hall d'accueil et accueil du musée</h3>
+          <p id="insp-desc">
+            Point de départ de votre nuit d'enquête. C'est ici que l'alarme a retenti et que la vitrine principale a été retrouvée vide.
+          </p>
+          <ul class="insp-meta">
+            <li><strong>Objets examinables :</strong> <span id="insp-items">3 à 5 indices</span></li>
+            <li><strong>Ambiance :</strong> <span id="insp-mood">Silence nocturne &amp; marbre</span></li>
+            <li><strong>Objectif :</strong> <span id="insp-goal">Récupérer le plan et ouvrir les ailes</span></li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SECTION 4: PRODUCTION / TECH SPECS -->
+    <section id="features" class="section">
+      <div class="section-head">
+        <span class="section-kicker">CHAPITRE 04 // SOUS LE CAPOT</span>
+        <h2>Forgé en Une Nuit sur RPG Maker VX Ace</h2>
+      </div>
+
+      <div class="specs-grid">
+        <div class="rpg-window spec-box">
+          <h4>🎨 Direction Artistique</h4>
+          <p>Tilesets RTP « Intérieur » &amp; « Objets », écran-titre original, portraits de personnages et gros plans sur les pièces à conviction.</p>
+        </div>
+        <div class="rpg-window spec-box">
+          <h4>🎵 Ambiance Sonore</h4>
+          <p>Une musique dédiée par aile du musée, accompagnée de bruitages d'interaction (clés, serrures, vitrines, pas).</p>
+        </div>
+        <div class="rpg-window spec-box">
+          <h4>⚙️ Systèmes Anti-Exploit</h4>
+          <p>Chaque objet utilise un interrupteur local dédié : impossible de tricher sur le compteur <code>X / 25</code> en réexaminant un indice.</p>
+        </div>
+        <div class="rpg-window spec-box">
+          <h4>👥 Équipe de 8 Créateurs</h4>
+          <p>Mappers, scénariste, base de données, graphiste et audio/QA réunis pour livrer l'enquête complète avant 07h00.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: CALL TO ACTION -->
+    <section id="cta" class="section cta-section">
+      <div class="rpg-window cta-box">
+        <div class="cta-badge">DISPONIBLE À L'AUBE • 07H00</div>
+        <h2>Prêt à Résoudre le Mystère du Musée ?</h2>
+        <p>
+          Saurez-vous retrouver les 25 objets et confondre le voleur avant l'ouverture des portes ?
+        </p>
+        <div class="cta-actions">
+          <a href="#demo" class="rpg-btn primary">▶ Rejouer la Démo Web</a>
+          <button id="btn-wishlist" class="rpg-btn" type="button">★ Ajouter à ma Liste</button>
+        </div>
+        <p class="wishlist-msg" id="wishlist-msg" hidden>
+          ★ Ajouté ! Rendez-vous à 07h00 pour la version complète !
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rpg-footer">
+    <p>LE MUSÉE — Projet RPG Maker VX Ace • Nuit de l'Info 2026 (Équipe Tarpaud)</p>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>
