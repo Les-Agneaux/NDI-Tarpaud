@@ -60,6 +60,10 @@ export const TRIXEL_TILE_PALETTES: Record<
 	tile_hedge_lush: [0x1b4332, 0x2d6a4f, 0x143325, 0x40916c],
 	tile_museum_facade: [0xf4ead5, 0xdfd0b4, 0xc7b28a, 0x52b788],
 	tile_greenhouse_glass: [0x7dd3fc, 0xbae6fd, 0x38bdf8, 0xe0f2fe],
+	tile_floor_cyber: [0x1e293b, 0x26354d, 0x172030, 0x2d4a6e],
+	tile_floor_bio: [0xdbe7d5, 0xe9f2e4, 0xc7d9bf, 0xb8d4b0],
+	tile_floor_archi: [0xc98a63, 0xd69a74, 0xb57751, 0xe3b18d],
+	tile_floor_bistro: [0xf3e8d2, 0xd96b43, 0xe6d5b8, 0xc45833],
 };
 
 function drawPixelGrid(
@@ -142,11 +146,11 @@ function drawTrixelMosaicTile(
 	for (let r = 0; r < rows; r++) {
 		const y0 = r * h;
 		const y1 = y0 + h;
-		const xOffset = r % 2 === 1 ? -s / 2 : 0;
+		const xOffset = r % 2 === 1 ? s / 2 : 0;
 
 		for (let c = -1; c < cols; c++) {
 			const x = c * (s / 2) + xOffset;
-			const upright = (r + c + 100) % 2 === 0;
+			const upright = (c + 100) % 2 === 0;
 			const idx = (r * 3 + c + 100) % colors.length;
 			ctx.fillStyle = colors[idx];
 			ctx.beginPath();
@@ -591,6 +595,121 @@ function generateFloorAndWallTextures(scene: Phaser.Scene): void {
 		ctx.fillStyle = "#fef08a";
 		ctx.fillRect(4, 3, 1, 1);
 		ctx.fillRect(11, 11, 1, 1);
+	});
+
+	// --- Themed Exhibition Room Tiles ---
+	createCanvasTexture(scene, "tile_floor_cyber", 16, 16, (ctx) => {
+		ctx.fillStyle = "#1e293b";
+		ctx.fillRect(0, 0, 16, 16);
+		ctx.fillStyle = "#26354d";
+		ctx.fillRect(1, 1, 14, 14);
+		ctx.fillStyle = "#172030";
+		ctx.fillRect(0, 15, 16, 1);
+		ctx.fillRect(15, 0, 1, 16);
+		// Subtle optical-fiber traces
+		ctx.fillStyle = "#38bdf8";
+		ctx.fillRect(3, 7, 10, 1);
+		ctx.fillRect(7, 3, 1, 10);
+		ctx.fillStyle = "#a5f3fc";
+		ctx.fillRect(7, 7, 2, 2);
+	});
+
+	createCanvasTexture(scene, "tile_wall_cyber", 16, 16, (ctx) => {
+		ctx.fillStyle = "#0f172a";
+		ctx.fillRect(0, 0, 16, 11);
+		ctx.fillStyle = "#334155";
+		ctx.fillRect(0, 11, 16, 5);
+		ctx.fillStyle = "#1e3a5f";
+		ctx.fillRect(2, 2, 12, 7);
+		ctx.fillStyle = "#38bdf8";
+		ctx.fillRect(3, 3, 6, 1);
+		ctx.fillRect(3, 5, 9, 1);
+		ctx.fillStyle = "#34d399";
+		ctx.fillRect(3, 7, 4, 1);
+	});
+
+	createCanvasTexture(scene, "tile_floor_bio", 16, 16, (ctx) => {
+		ctx.fillStyle = "#dbe7d5";
+		ctx.fillRect(0, 0, 16, 16);
+		ctx.fillStyle = "#e9f2e4";
+		ctx.fillRect(1, 1, 6, 6);
+		ctx.fillRect(9, 9, 6, 6);
+		ctx.fillStyle = "#b8d4b0";
+		ctx.fillRect(0, 7, 16, 1);
+		ctx.fillRect(7, 0, 1, 16);
+		ctx.fillStyle = "#52b788";
+		ctx.fillRect(12, 3, 2, 2);
+	});
+
+	createCanvasTexture(scene, "tile_wall_bio", 16, 16, (ctx) => {
+		ctx.fillStyle = "#e6efe0";
+		ctx.fillRect(0, 0, 16, 10);
+		ctx.fillStyle = "#95b89a";
+		ctx.fillRect(0, 10, 16, 6);
+		ctx.fillStyle = "#2d6a4f";
+		ctx.fillRect(3, 0, 2, 12);
+		ctx.fillStyle = "#52b788";
+		ctx.fillRect(2, 3, 4, 3);
+		ctx.fillRect(10, 2, 4, 4);
+	});
+
+	createCanvasTexture(scene, "tile_floor_archi", 16, 16, (ctx) => {
+		ctx.fillStyle = "#c98a63";
+		ctx.fillRect(0, 0, 16, 16);
+		ctx.fillStyle = "#d69a74";
+		ctx.fillRect(1, 1, 6, 6);
+		ctx.fillRect(9, 9, 6, 6);
+		ctx.fillStyle = "#a86c48";
+		ctx.fillRect(0, 7, 16, 1);
+		ctx.fillRect(7, 0, 1, 16);
+	});
+
+	createCanvasTexture(scene, "tile_wall_archi", 16, 16, (ctx) => {
+		ctx.fillStyle = "#f4ead5";
+		ctx.fillRect(0, 0, 16, 10);
+		ctx.fillStyle = "#8c5a3c";
+		ctx.fillRect(0, 10, 16, 6);
+		// Blueprint poster on wall
+		ctx.fillStyle = "#1d4ed8";
+		ctx.fillRect(3, 2, 10, 6);
+		ctx.fillStyle = "#bfdbfe";
+		ctx.fillRect(4, 3, 8, 1);
+		ctx.fillRect(4, 5, 5, 2);
+	});
+
+	createCanvasTexture(scene, "tile_floor_bistro", 16, 16, (ctx) => {
+		ctx.fillStyle = "#f3e8d2";
+		ctx.fillRect(0, 0, 8, 8);
+		ctx.fillRect(8, 8, 8, 8);
+		ctx.fillStyle = "#d96b43";
+		ctx.fillRect(8, 0, 8, 8);
+		ctx.fillRect(0, 8, 8, 8);
+	});
+
+	createCanvasTexture(scene, "tile_wall_bistro", 16, 16, (ctx) => {
+		ctx.fillStyle = "#b55239";
+		ctx.fillRect(0, 0, 16, 11);
+		ctx.fillStyle = "#e6d5b8";
+		ctx.fillRect(0, 4, 16, 1);
+		ctx.fillRect(0, 9, 16, 1);
+		ctx.fillStyle = "#6a4129";
+		ctx.fillRect(0, 11, 16, 5);
+	});
+
+	// Glowing server rack prop (16x24)
+	createCanvasTexture(scene, "prop_server_rack", 16, 24, (ctx) => {
+		ctx.fillStyle = "#0f172a";
+		ctx.fillRect(2, 1, 12, 22);
+		ctx.fillStyle = "#1e293b";
+		ctx.fillRect(3, 2, 10, 20);
+		ctx.fillStyle = "#38bdf8";
+		ctx.fillRect(4, 4, 6, 2);
+		ctx.fillRect(4, 9, 6, 2);
+		ctx.fillStyle = "#34d399";
+		ctx.fillRect(11, 4, 1, 2);
+		ctx.fillRect(11, 14, 1, 2);
+		ctx.fillStyle = "#fbbf24";
+		ctx.fillRect(4, 14, 5, 2);
 	});
 
 	createCanvasTexture(scene, "tile_solar_panel", 16, 16, (ctx) => {
