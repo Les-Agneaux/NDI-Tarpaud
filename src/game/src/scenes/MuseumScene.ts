@@ -32,10 +32,23 @@ interface ExhibitDisplay {
   phaseOffset: number;
 }
 
+interface MuseumRoomPortal {
+  id: "informatique" | "inventions" | "pizza";
+  label: string;
+  doorX: number;
+  doorY: number;
+  destX: number;
+  destY: number;
+  color: number;
+}
+
 type InteractableTarget =
   | { kind: "exhibit"; display: ExhibitDisplay; x: number; y: number }
   | { kind: "archibald"; x: number; y: number }
-  | { kind: "board"; x: number; y: number };
+  | { kind: "board"; x: number; y: number }
+  | { kind: "roulette"; x: number; y: number }
+  | { kind: "portal"; portal: MuseumRoomPortal; x: number; y: number }
+  | { kind: "return"; x: number; y: number };
 
 const EXHIBITS: Exhibit[] = exhibitsRaw as Exhibit[];
 
@@ -48,6 +61,15 @@ export class MuseumScene extends Phaser.Scene {
   private archibald!: Phaser.Physics.Arcade.Sprite;
   private progressBoard!: Phaser.Physics.Arcade.Image;
   private boardGems: Phaser.GameObjects.Rectangle[] = [];
+  private wheelContainer!: Phaser.GameObjects.Container;
+  private wheelSpinning = false;
+  private transitioning = false;
+  private currentRoom: "hall" | MuseumRoomPortal["id"] = "hall";
+  private readonly roomPortals: MuseumRoomPortal[] = [
+    { id: "informatique", label: "INFORMATIQUE", doorX: 17 * 16 + 8, doorY: 13 * 16 + 8, destX: 7 * 16 + 8, destY: 10 * 16 + 8, color: 0x4f8fc8 },
+    { id: "inventions", label: "INVENTIONS", doorX: 22 * 16 + 8, doorY: 13 * 16 + 8, destX: 22 * 16 + 8, destY: 16 * 16 + 8, color: 0x9b75b8 },
+    { id: "pizza", label: "PIZZAS", doorX: 27 * 16 + 8, doorY: 13 * 16 + 8, destX: 37 * 16 + 8, destY: 10 * 16 + 8, color: 0xd99a42 },
+  ];
 
   private colliders!: Phaser.Physics.Arcade.StaticGroup;
   private floorTiles: FloorTileEntry[] = [];
@@ -99,6 +121,7 @@ export class MuseumScene extends Phaser.Scene {
 
     this.buildTilemap();
     this.buildPropsAndNpc();
+    this.buildRoomPortals();
     this.buildExhibits();
     this.buildAtmosphereOverlays();
     this.buildPlayer();
@@ -321,6 +344,46 @@ export class MuseumScene extends Phaser.Scene {
       this.boardGems.push(gem);
     }
 
+    // Three-sector room roulette, placed on a wooden-and-brass pedestal in the hub.
+    const wheelX = 26 * T + 8;
+    const wheelY = 7 * T + 8;
+    this.wheelContainer = this.add.container(wheelX, wheelY).setDepth(30);
+    const wheelArt = this.add.graphics();
+    const wheelColors = [0x4f8fc8, 0x9b75b8, 0xd99a42];
+    for (let i = 0; i < 3; i++) {
+      const start = Phaser.Math.DegToRad(-90 + i * 120);
+      const end = Phaser.Math.DegToRad(-90 + (i + 1) * 120);
+      const points: Phaser.Geom.Point[] = [new Phaser.Geom.Point(0, 0)];
+      for (let step = 0; step <= 24; step++) {
+        const angle = start + ((end - start) * step) / 24;
+        points.push(new Phaser.Geom.Point(Math.cos(angle) * 39, Math.sin(angle) * 39));
+      }
+      wheelArt.fillStyle(wheelColors[i], 1);
+      wheelArt.lineStyle(2, 0xf4ead5, 1);
+      wheelArt.fillPoints(points, true);
+      wheelArt.strokePoints(points, true);
+    }
+    wheelArt.lineStyle(4, 0x8c5a3c, 1);
+    wheelArt.strokeCircle(0, 0, 41);
+    wheelArt.fillStyle(0xf4ead5, 1);
+    wheelArt.fillCircle(0, 0, 7);
+    this.wheelContainer.add(wheelArt);
+    const wheelLabels = ["INFO", "INVENTIONS", "PIZZAS"];
+    wheelLabels.forEach((label, index) => {
+      const angle = Phaser.Math.DegToRad(-30 + index * 120);
+      const labelText = this.add.text(Math.cos(angle) * 24, Math.sin(angle) * 24, label, {
+        fontFamily: '"Press Start 2P", monospace', fontSize: "4px", color: "#fffaf0",
+        stroke: "#263b32", strokeThickness: 2, align: "center",
+      }).setOrigin(0.5);
+      this.wheelContainer.add(labelText);
+    });
+    const pointer = this.add.triangle(wheelX, wheelY - 49, 0, 0, 12, 0, 6, 11, 0xf4ead5);
+    pointer.setStrokeStyle(2, 0x4b3828).setDepth(31);
+    this.add.text(wheelX, wheelY + 49, "ROULETTE DES SALLES", {
+      fontFamily: '"Press Start 2P", monospace', fontSize: "5px", color: "#f4ead5",
+      backgroundColor: "#244b3b", padding: { x: 4, y: 3 },
+    }).setOrigin(0.5).setDepth(31);
+
     // Archibald the Owl-Automaton Curator
     this.archibald = this.physics.add.sprite(22 * T + 8, 8 * T + 6, "archibald_0");
     this.archibald.setImmovable(true);
@@ -338,6 +401,47 @@ export class MuseumScene extends Phaser.Scene {
     this.promptBubble = this.add.image(0, 0, "prompt_e");
     this.promptBubble.setDepth(1000);
     this.promptBubble.setVisible(false);
+  }
+
+  private buildRoomPortals(): void {
+    // The three doors sit together in the hub. Each one leads to a distinct wing of the map.
+    for (const portal of this.roomPortals) {
+      const door = this.add.graphics().setPosition(portal.doorX, portal.doorY).setDepth(portal.doorY);
+      door.fillStyle(0x244b3b, 1);
+      door.fillRoundedRect(-13, -22, 26, 42, 5);
+      door.lineStyle(2, portal.color, 1);
+      door.strokeRoundedRect(-13, -22, 26, 42, 5);
+      door.fillStyle(portal.color, 0.9);
+      door.fillRoundedRect(-8, -17, 16, 32, 3);
+      door.fillStyle(0xf4ead5, 1);
+      door.fillCircle(5, 1, 1.5);
+      this.add.text(portal.doorX, portal.doorY + 25, portal.label, {
+        fontFamily: '"Press Start 2P", monospace', fontSize: "4px", color: "#f4ead5",
+        backgroundColor: "#244b3b", padding: { x: 3, y: 2 },
+      }).setOrigin(0.5).setDepth(portal.doorY + 1);
+    }
+
+    // Return markers are placed inside each exhibition wing.
+    const returnPoints = [
+      { x: 13 * 16 + 8, y: 10 * 16 + 8 },
+      { x: 22 * 16 + 8, y: 18 * 16 + 8 },
+      { x: 31 * 16 + 8, y: 10 * 16 + 8 },
+    ];
+    for (const point of returnPoints) {
+      const marker = this.add.graphics().setPosition(point.x, point.y).setDepth(point.y);
+      marker.fillStyle(0x244b3b, 0.95);
+      marker.fillRoundedRect(-12, -15, 24, 30, 4);
+      marker.lineStyle(2, 0x95d5b2, 1);
+      marker.strokeRoundedRect(-12, -15, 24, 30, 4);
+      marker.lineStyle(2, 0xf4ead5, 1);
+      marker.lineBetween(-5, 0, 5, 0);
+      marker.lineBetween(1, -4, 5, 0);
+      marker.lineBetween(1, 4, 5, 0);
+      this.add.text(point.x, point.y + 20, "RETOUR AU HALL", {
+        fontFamily: '"Press Start 2P", monospace', fontSize: "4px", color: "#f4ead5",
+        backgroundColor: "#244b3b", padding: { x: 3, y: 2 },
+      }).setOrigin(0.5).setDepth(point.y + 1);
+    }
   }
 
   private buildExhibits(): void {
@@ -436,7 +540,7 @@ export class MuseumScene extends Phaser.Scene {
 
   private buildPlayer(): void {
     const T = MAP_CONFIG.TILE_SIZE;
-    this.player = this.physics.add.sprite(22 * T + 8, 13 * T + 8, "player_up_0");
+    this.player = this.physics.add.sprite(22 * T + 8, 11 * T + 8, "player_up_0");
     this.player.setCollideWorldBounds(true);
     this.player.setSize(10, 8).setOffset(3, 8);
     this.player.setDepth(this.player.y);
@@ -747,6 +851,27 @@ export class MuseumScene extends Phaser.Scene {
   private findClosestInteractable(): InteractableTarget | null {
     const candidates: Array<{ target: InteractableTarget; dist: number }> = [];
 
+    if (this.currentRoom === "hall") {
+      const wheelX = 26 * 16 + 8;
+      const wheelY = 7 * 16 + 8;
+      const wheelDist = Phaser.Math.Distance.Between(this.player.x, this.player.y, wheelX, wheelY);
+      if (wheelDist <= 58) {
+        candidates.push({ target: { kind: "roulette", x: wheelX, y: wheelY - 54 }, dist: wheelDist });
+      }
+      for (const portal of this.roomPortals) {
+        const dist = Phaser.Math.Distance.Between(this.player.x, this.player.y, portal.doorX, portal.doorY);
+        if (dist <= 30) {
+          candidates.push({ target: { kind: "portal", portal, x: portal.doorX, y: portal.doorY - 30 }, dist });
+        }
+      }
+    } else {
+      const returnPoint = this.getReturnPoint(this.currentRoom);
+      const dist = Phaser.Math.Distance.Between(this.player.x, this.player.y, returnPoint.x, returnPoint.y);
+      if (dist <= 30) {
+        candidates.push({ target: { kind: "return", x: returnPoint.x, y: returnPoint.y - 24 }, dist });
+      }
+    }
+
     for (const display of this.exhibitDisplays) {
       const dist = Phaser.Math.Distance.Between(
         this.player.x,
@@ -811,9 +936,82 @@ export class MuseumScene extends Phaser.Scene {
       this.modalManager.showExhibit(target.display.exhibit, true, false);
     } else if (target.kind === "archibald") {
       this.modalManager.showCuratorDialogue(true);
+    } else if (target.kind === "roulette") {
+      this.spinRoomRoulette();
+    } else if (target.kind === "portal") {
+      this.enterRoom(target.portal);
+    } else if (target.kind === "return") {
+      this.returnToHall();
     } else {
       this.modalManager.showQuickGuide(true);
     }
+  }
+
+  private getReturnPoint(room: MuseumRoomPortal["id"]): { x: number; y: number } {
+    if (room === "informatique") return { x: 13 * 16 + 8, y: 10 * 16 + 8 };
+    if (room === "inventions") return { x: 22 * 16 + 8, y: 18 * 16 + 8 };
+    return { x: 31 * 16 + 8, y: 10 * 16 + 8 };
+  }
+
+  private spinRoomRoulette(): void {
+    if (this.wheelSpinning || this.transitioning) return;
+    this.wheelSpinning = true;
+    this.player.setVelocity(0, 0);
+    this.promptBubble.setVisible(false);
+    const selectedIndex = Phaser.Math.Between(0, this.roomPortals.length - 1);
+    const targetOffsets = [-60, -180, 60];
+    const currentAngle = this.wheelContainer.angle;
+    const desired = targetOffsets[selectedIndex];
+    const correction = Phaser.Math.Wrap(desired - currentAngle, 0, 360);
+    this.tweens.add({
+      targets: this.wheelContainer,
+      angle: currentAngle + 360 * 5 + correction,
+      duration: 3600,
+      ease: "Cubic.easeOut",
+      onComplete: () => {
+        this.wheelSpinning = false;
+        this.enterRoom(this.roomPortals[selectedIndex]);
+      },
+    });
+  }
+
+  private enterRoom(portal: MuseumRoomPortal): void {
+    if (this.transitioning || this.currentRoom === portal.id) return;
+    this.transitioning = true;
+    this.currentRoom = portal.id;
+    this.player.setVelocity(0, 0);
+    this.cameras.main.fadeOut(250, 12, 24, 20);
+    this.time.delayedCall(270, () => {
+      this.player.setPosition(portal.destX, portal.destY);
+      this.cameras.main.fadeIn(350, 12, 24, 20);
+      this.showRoomNotice(portal.label);
+      this.transitioning = false;
+    });
+  }
+
+  private returnToHall(): void {
+    if (this.transitioning) return;
+    this.transitioning = true;
+    this.currentRoom = "hall";
+    this.player.setVelocity(0, 0);
+    this.cameras.main.fadeOut(250, 12, 24, 20);
+    this.time.delayedCall(270, () => {
+      this.player.setPosition(22 * 16 + 8, 11 * 16 + 8);
+      this.cameras.main.fadeIn(350, 12, 24, 20);
+      this.showRoomNotice("HALL CENTRAL");
+      this.transitioning = false;
+    });
+  }
+
+  private showRoomNotice(label: string): void {
+    const notice = this.add.text(this.scale.width / 2, 24, label, {
+      fontFamily: '"Press Start 2P", monospace', fontSize: "9px", color: "#fffaf0",
+      backgroundColor: "#244b3b", padding: { x: 9, y: 7 },
+    }).setOrigin(0.5).setScrollFactor(0).setDepth(2000).setAlpha(0);
+    this.tweens.add({
+      targets: notice, alpha: 1, y: 42, duration: 250, yoyo: true, hold: 900,
+      onComplete: () => notice.destroy(),
+    });
   }
 
   public update(time: number, delta: number): void {
@@ -846,7 +1044,7 @@ export class MuseumScene extends Phaser.Scene {
       }
     }
 
-    if (this.modalOpen || this.modalManager.isOpen()) {
+    if (this.transitioning || this.wheelSpinning || this.modalOpen || this.modalManager.isOpen()) {
       this.player.setVelocity(0, 0);
       this.promptBubble.setVisible(false);
       return;
