@@ -6,3 +6,4 @@ import { MuseumScene } from "./scenes/MuseumScene";
 
 const config = buildGameConfig([BootScene, MuseumScene]);
 new Phaser.Game(config);
+
