@@ -8,8 +8,7 @@
     "tileY": 6,
     "spriteKey": "art_computer",
     "summary": "L'intelligence collective et le partage libre du code deviennent les moteurs de l'innovation mondiale.",
-    "curatorNote": "Hoo-hoo ! C'est ici que tout a commencé : des étudiants, du café et l'envie de résoudre des défis ensemble.",
-    "roomId": "informatique"
+    "curatorNote": "Hoo-hoo ! C'est ici que tout a commencé : des étudiants, du café et l'envie de résoudre des défis ensemble."
   },
   {
     "id": "exhibit-2012-crispr",
@@ -20,8 +19,7 @@
     "tileY": 6,
     "spriteKey": "art_dna",
     "summary": "La découverte d'un mécanisme bactérien permet d'éditer le génome avec précision et ouvre la voie à la médecine ciblée.",
-    "curatorNote": "Une révolution née de la curiosité fondamentale ! Réparer plutôt que subir les maladies génétiques.",
-    "roomId": "informatique"
+    "curatorNote": "Une révolution née de la curiosité fondamentale ! Réparer plutôt que subir les maladies génétiques."
   },
   {
     "id": "exhibit-2020-mrna",
@@ -32,8 +30,7 @@
     "tileY": 13,
     "spriteKey": "art_vaccine",
     "summary": "Les laboratoires partagent leurs séquences dès les premiers jours, permettant la mise au point de vaccins à ARN messager en un temps record.",
-    "curatorNote": "Quand les frontières scientifiques s'effacent face à l'urgence, l'entraide sauve des millions de vies.",
-    "roomId": "informatique"
+    "curatorNote": "Quand les frontières scientifiques s'effacent face à l'urgence, l'entraide sauve des millions de vies."
   },
   {
     "id": "exhibit-2025-renewables",
@@ -44,8 +41,7 @@
     "tileY": 13,
     "spriteKey": "art_solar",
     "summary": "Pour la première fois de l'histoire, l'électricité produite par le solaire et l'éolien dépasse celle issue du charbon à l'échelle mondiale.",
-    "curatorNote": "Le tournant décisif de la décennie : capter la lumière plutôt que brûler le passé !",
-    "roomId": "informatique"
+    "curatorNote": "Le tournant décisif de la décennie : capter la lumière plutôt que brûler le passé !"
   },
   {
     "id": "exhibit-2029-microgrid",
@@ -64,8 +60,7 @@
       "En supprimant totalement l'électricité la nuit"
     ],
     "correctIndex": 0,
-    "hint": "Indice d'Archibald : la chimie du vivant remplace le lithium et relie les toits d'un même quartier.",
-    "roomId": "informatique"
+    "hint": "Indice d'Archibald : la chimie du vivant remplace le lithium et relie les toits d'un même quartier."
   },
   {
     "id": "exhibit-2032-myco",
@@ -84,8 +79,7 @@
       "Des blocs de glace renouvelés chaque matin par hélicoptère"
     ],
     "correctIndex": 1,
-    "hint": "Indice d'Archibald : pensez aux champignons (mycélium) et aux plantes grimpantes qui transpirent pour rafraîchir l'air.",
-    "roomId": "informatique"
+    "hint": "Indice d'Archibald : pensez aux champignons (mycélium) et aux plantes grimpantes qui transpirent pour rafraîchir l'air."
   },
   {
     "id": "exhibit-2034-ocean",
@@ -104,8 +98,7 @@
       "La congélation artificielle des mers"
     ],
     "correctIndex": 0,
-    "hint": "Indice d'Archibald : la solution s'appuie sur le biomimétisme et l'énergie des vagues.",
-    "roomId": "informatique"
+    "hint": "Indice d'Archibald : la solution s'appuie sur le biomimétisme et l'énergie des vagues."
   },
   {
     "id": "exhibit-2039-optical",
@@ -124,8 +117,7 @@
       "Ils fonctionnent uniquement pendant les éclipses solaires"
     ],
     "correctIndex": 0,
-    "hint": "Indice d'Archibald : la chaleur résiduelle des calculs lumineux n'est plus gaspillée, elle réchauffe des plantes.",
-    "roomId": "informatique"
+    "hint": "Indice d'Archibald : la chaleur résiduelle des calculs lumineux n'est plus gaspillée, elle réchauffe des plantes."
   },
   {
     "id": "exhibit-2046-commons",
@@ -144,7 +136,6 @@
       "L'abandon complet de toute communication scientifique"
     ],
     "correctIndex": 1,
-    "hint": "Indice d'Archibald : son nom évoque le partage collectif et les biens communs accessibles à tous.",
-    "roomId": "informatique"
+    "hint": "Indice d'Archibald : son nom évoque le partage collectif et les biens communs accessibles à tous."
   }
 ]
