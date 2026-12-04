@@ -2,8 +2,50 @@ import Phaser from "phaser";
 
 export type ExhibitWing = "past" | "future";
 
+/** Stable identifiers for the three independently loaded exhibition rooms. */
+export type RoomId = "informatique" | "inventions" | "pizza";
+
+export interface MuseumRoomDefinition {
+  id: RoomId;
+  title: string;
+  subtitle: string;
+  accent: string;
+  description: string;
+  /** Player spawn point, expressed in 16px tiles. */
+  spawn: { tileX: number; tileY: number };
+}
+
+/** Room metadata is kept separate from Phaser scenes so the roulette and room scenes share one source of truth. */
+export const MUSEUM_ROOMS: Record<RoomId, MuseumRoomDefinition> = {
+  informatique: {
+    id: "informatique",
+    title: "PROGRÈS INFORMATIQUES",
+    subtitle: "2006–2046 · Du numérique au Solarpunk",
+    accent: "#70b7d8",
+    description: "Des premières révolutions numériques à un futur où la technologie soutient le vivant.",
+    spawn: { tileX: 3, tileY: 10 },
+  },
+  inventions: {
+    id: "inventions",
+    title: "INVENTIONS LOUFOQUES",
+    subtitle: "Le génie humain… parfois discutable",
+    accent: "#c69be8",
+    description: "Les inventions dont personne n'avait besoin, mais que quelqu'un a quand même fabriquées.",
+    spawn: { tileX: 3, tileY: 10 },
+  },
+  pizza: {
+    id: "pizza",
+    title: "MUSÉE DE LA PIZZA",
+    subtitle: "Science, tradition et débats culinaires",
+    accent: "#e9ad55",
+    description: "Une exploration sérieuse d'un sujet qui mérite beaucoup trop de sérieux : la pizza.",
+    spawn: { tileX: 3, tileY: 10 },
+  },
+};
+
 export interface Exhibit {
   id: string;
+  roomId: RoomId;
   wing: ExhibitWing;
   year: number;
   title: string;

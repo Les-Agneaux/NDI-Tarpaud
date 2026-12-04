@@ -1,0 +1,141 @@
+[
+  {
+    "id": "exhibit-2006-ndi",
+    "wing": "past",
+    "year": 2006,
+    "title": "Première Nuit de l'Info & Essor de l'Open Source",
+    "tileX": 5,
+    "tileY": 6,
+    "spriteKey": "art_computer",
+    "summary": "L'intelligence collective et le partage libre du code deviennent les moteurs de l'innovation mondiale.",
+    "curatorNote": "Hoo-hoo ! C'est ici que tout a commencé : des étudiants, du café et l'envie de résoudre des défis ensemble."
+  },
+  {
+    "id": "exhibit-2012-crispr",
+    "wing": "past",
+    "year": 2012,
+    "title": "Ciseaux Génétiques CRISPR-Cas9",
+    "tileX": 10,
+    "tileY": 6,
+    "spriteKey": "art_dna",
+    "summary": "La découverte d'un mécanisme bactérien permet d'éditer le génome avec précision et ouvre la voie à la médecine ciblée.",
+    "curatorNote": "Une révolution née de la curiosité fondamentale ! Réparer plutôt que subir les maladies génétiques."
+  },
+  {
+    "id": "exhibit-2020-mrna",
+    "wing": "past",
+    "year": 2020,
+    "title": "Vaccins à ARNm & Science Ouverte",
+    "tileX": 5,
+    "tileY": 13,
+    "spriteKey": "art_vaccine",
+    "summary": "Les laboratoires partagent leurs séquences dès les premiers jours, permettant la mise au point de vaccins à ARN messager en un temps record.",
+    "curatorNote": "Quand les frontières scientifiques s'effacent face à l'urgence, l'entraide sauve des millions de vies."
+  },
+  {
+    "id": "exhibit-2025-renewables",
+    "wing": "past",
+    "year": 2025,
+    "title": "Bascule des Énergies Renouvelables",
+    "tileX": 10,
+    "tileY": 13,
+    "spriteKey": "art_solar",
+    "summary": "Pour la première fois de l'histoire, l'électricité produite par le solaire et l'éolien dépasse celle issue du charbon à l'échelle mondiale.",
+    "curatorNote": "Le tournant décisif de la décennie : capter la lumière plutôt que brûler le passé !"
+  },
+  {
+    "id": "exhibit-2029-microgrid",
+    "wing": "future",
+    "year": 2029,
+    "title": "Micro-Réseaux Solaires & Batteries Organiques",
+    "tileX": 33,
+    "tileY": 13,
+    "spriteKey": "art_battery",
+    "summary": "Les quartiers partagent leur électricité solaire sur des micro-réseaux locaux, stockée dans des batteries organiques recyclables sans métaux rares.",
+    "curatorNote": "Plus de mines dévastatrices : l'énergie circule entre voisins comme une entraide de village.",
+    "restorePrompt": "Les archives de 2029 sont floues... Comment les quartiers ont-ils stocké l'énergie solaire sans métaux rares ?",
+    "choices": [
+      "Avec des micro-réseaux locaux et des batteries organiques recyclables",
+      "En stockant la foudre dans des tours de plomb",
+      "En supprimant totalement l'électricité la nuit"
+    ],
+    "correctIndex": 0,
+    "hint": "Indice d'Archibald : la chimie du vivant remplace le lithium et relie les toits d'un même quartier."
+  },
+  {
+    "id": "exhibit-2032-myco",
+    "wing": "future",
+    "year": 2032,
+    "title": "Architecture Myco-Végétale & Façades Vivantes",
+    "tileX": 40,
+    "tileY": 6,
+    "spriteKey": "art_myco",
+    "summary": "Les immeubles poussent en briques de mycélium et bois local, régulant naturellement la température grâce à des façades végétalisées.",
+    "curatorNote": "Des bâtiments qui respirent, rafraîchissent la rue et abritent oiseaux et pollinisateurs !",
+    "restorePrompt": "Ce plan d'architecte de 2032 s'efface... Quel matériau vivant permet aux immeubles de rester frais naturellement ?",
+    "choices": [
+      "Des murs en plastique miroir réfrigérés au gaz",
+      "Le mycélium isolant associé à des façades végétales vivantes",
+      "Des blocs de glace renouvelés chaque matin par hélicoptère"
+    ],
+    "correctIndex": 1,
+    "hint": "Indice d'Archibald : pensez aux champignons (mycélium) et aux plantes grimpantes qui transpirent pour rafraîchir l'air."
+  },
+  {
+    "id": "exhibit-2034-ocean",
+    "wing": "future",
+    "year": 2034,
+    "title": "Récifs Bio-Imprimés & Océans Régénérés",
+    "tileX": 35,
+    "tileY": 6,
+    "spriteKey": "art_coral",
+    "summary": "Des bioréacteurs flottants alimentés par la houle neutralisent les microplastiques et reconstruisent les récifs coralliens.",
+    "curatorNote": "Splendide ! Grâce aux biologistes et ingénieurs ouverts, la mer respire à nouveau.",
+    "restorePrompt": "Mes souvenirs de 2034 s'effacent... Comment l'Humanité a-t-elle guéri les océans ?",
+    "choices": [
+      "Des récifs bio-imprimés et bioréacteurs marins autonomes",
+      "Le pompage de l'eau vers l'espace",
+      "La congélation artificielle des mers"
+    ],
+    "correctIndex": 0,
+    "hint": "Indice d'Archibald : la solution s'appuie sur le biomimétisme et l'énergie des vagues."
+  },
+  {
+    "id": "exhibit-2039-optical",
+    "wing": "future",
+    "year": 2039,
+    "title": "Sobriété Numérique Heureuse & Serres Optiques",
+    "tileX": 40,
+    "tileY": 13,
+    "spriteKey": "art_server",
+    "summary": "Des datacenters frugaux à calcul optique consomment dix fois moins d'énergie et redistribuent leur chaleur douce vers les serres urbaines.",
+    "curatorNote": "Calculer avec la lumière pour faire pousser des tomates en plein hiver : c'est l'élégance solarpunk !",
+    "restorePrompt": "Ma mémoire de 2039 vacille... Comment les datacenters sont-ils devenus utiles aux cultures urbaines ?",
+    "choices": [
+      "Le calcul optique frugal chauffe directement les serres agricoles",
+      "Les serveurs ont été remplacés par des bouliers en titane",
+      "Ils fonctionnent uniquement pendant les éclipses solaires"
+    ],
+    "correctIndex": 0,
+    "hint": "Indice d'Archibald : la chaleur résiduelle des calculs lumineux n'est plus gaspillée, elle réchauffe des plantes."
+  },
+  {
+    "id": "exhibit-2046-commons",
+    "wing": "future",
+    "year": 2046,
+    "title": "Le Réseau des Communs & Symbiose Numérique",
+    "tileX": 37,
+    "tileY": 10,
+    "spriteKey": "art_commons",
+    "summary": "Une gouvernance ouverte et coopérative unit savoirs libres, réseaux résilients et régénération des écosystèmes dans un équilibre durable.",
+    "curatorNote": "Quarante ans après la première Nuit de l'Info, le logiciel libre et le vivant ne font plus qu'un. Bravo, jeune conservateur !",
+    "restorePrompt": "Dernière mémoire de 2046 : quel principe guide l'équilibre entre technologie et biodiversité ?",
+    "choices": [
+      "Le brevet secret absolu réservé aux stations orbitales",
+      "Le Réseau des Communs : savoirs ouverts au service du vivant",
+      "L'abandon complet de toute communication scientifique"
+    ],
+    "correctIndex": 1,
+    "hint": "Indice d'Archibald : son nom évoque le partage collectif et les biens communs accessibles à tous."
+  }
+]
