@@ -19,6 +19,37 @@ function createCanvasTexture(
   texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
 }
 
+function createTrixelCanvasTexture(
+  scene: Phaser.Scene,
+  key: string,
+  logicalWidth: number,
+  logicalHeight: number,
+  draw: (ctx: CanvasRenderingContext2D, w: number, h: number) => void,
+  scale = 4
+): void {
+  if (scene.textures.exists(key)) return;
+  const w = logicalWidth * scale;
+  const h = logicalHeight * scale;
+  const texture = scene.textures.createCanvas(key, w, h);
+  if (!texture) return;
+  const ctx = texture.getContext();
+  ctx.imageSmoothingEnabled = true;
+  draw(ctx, w, h);
+  texture.refresh();
+  texture.setFilter(Phaser.Textures.FilterMode.LINEAR);
+}
+
+export const TRIXEL_TILE_PALETTES: Record<string, [number, number, number, number]> = {
+  tile_wood_past: [0x76492e, 0x855336, 0x6a4027, 0x7d4e31],
+  tile_wood_hall: [0x8c5a3c, 0x9c6747, 0x7e4f33, 0x946041],
+  tile_carpet: [0x8e2a3b, 0x9f3144, 0x7b2231, 0xb5485b],
+  tile_carpet_gold: [0x8e2a3b, 0xb5485b, 0xe9c46a, 0x9f3144],
+  tile_stone_past: [0xb5a68e, 0xc6b79f, 0x9e8f79, 0xbfb19a],
+  tile_solarpunk_floor: [0xe8e0cc, 0xf4efe2, 0xd8ceb6, 0xdfe9dc],
+  tile_water_0: [0x4ecdc4, 0x70ded6, 0x37b6ad, 0x9ef2ec],
+  tile_water_1: [0x37b6ad, 0x4ecdc4, 0x9ef2ec, 0x5ed7ce],
+};
+
 function drawPixelGrid(
   ctx: CanvasRenderingContext2D,
   rows: string[],
@@ -79,13 +110,14 @@ function drawTrixelCell(
   ctx.fill();
 }
 
-/** Draws a 16x16 tile composed of crisp 4x4 triangular pixel facets. */
+/** Draws a tile composed of crisp triangular facets (trixels). */
 function drawTrixelMosaicTile(
   ctx: CanvasRenderingContext2D,
   colors: [string, string, string, string],
-  cellSize = 4
+  cellSize = 16,
+  tileSize = 64
 ): void {
-  const count = Math.floor(16 / cellSize);
+  const count = Math.floor(tileSize / cellSize);
   for (let row = 0; row < count; row++) {
     for (let col = 0; col < count; col++) {
       const idxA = (row * 2 + col) % colors.length;
@@ -142,11 +174,11 @@ function generateFloorAndWallTextures(scene: Phaser.Scene): void {
     ctx.fillRect(15, 8, 1, 7);
   });
 
-  createCanvasTexture(scene, "tile_wood_past_trixel", 16, 16, (ctx) => {
-    drawTrixelMosaicTile(ctx, ["#76492e", "#855336", "#6a4027", "#7d4e31"], 4);
+  createTrixelCanvasTexture(scene, "tile_wood_past_trixel", 16, 16, (ctx, w) => {
+    drawTrixelMosaicTile(ctx, ["#76492e", "#855336", "#6a4027", "#7d4e31"], w / 4, w);
     ctx.fillStyle = "rgba(42, 24, 14, 0.35)";
-    ctx.fillRect(0, 7, 16, 1);
-    ctx.fillRect(0, 15, 16, 1);
+    ctx.fillRect(0, Math.floor(w * 0.44), w, 2);
+    ctx.fillRect(0, w - 2, w, 2);
   });
 
   createCanvasTexture(scene, "tile_wood_hall", 16, 16, (ctx) => {
@@ -162,11 +194,11 @@ function generateFloorAndWallTextures(scene: Phaser.Scene): void {
     ctx.fillRect(0, 8, 1, 8);
   });
 
-  createCanvasTexture(scene, "tile_wood_hall_trixel", 16, 16, (ctx) => {
-    drawTrixelMosaicTile(ctx, ["#8c5a3c", "#9c6747", "#7e4f33", "#946041"], 4);
+  createTrixelCanvasTexture(scene, "tile_wood_hall_trixel", 16, 16, (ctx, w) => {
+    drawTrixelMosaicTile(ctx, ["#8c5a3c", "#9c6747", "#7e4f33", "#946041"], w / 4, w);
     ctx.fillStyle = "rgba(75, 42, 24, 0.3)";
-    ctx.fillRect(0, 7, 16, 1);
-    ctx.fillRect(0, 15, 16, 1);
+    ctx.fillRect(0, Math.floor(w * 0.44), w, 2);
+    ctx.fillRect(0, w - 2, w, 2);
   });
 
   // Burgundy carpet
@@ -181,10 +213,16 @@ function generateFloorAndWallTextures(scene: Phaser.Scene): void {
     ctx.fillRect(2, 10, 4, 4);
   });
 
-  createCanvasTexture(scene, "tile_carpet_trixel", 16, 16, (ctx) => {
-    drawTrixelMosaicTile(ctx, ["#8e2a3b", "#9f3144", "#7b2231", "#b5485b"], 4);
+  createTrixelCanvasTexture(scene, "tile_carpet_trixel", 16, 16, (ctx, w) => {
+    drawTrixelMosaicTile(ctx, ["#8e2a3b", "#9f3144", "#7b2231", "#b5485b"], w / 4, w);
     ctx.fillStyle = "rgba(233, 196, 106, 0.25)";
-    ctx.fillRect(7, 7, 2, 2);
+    const c = w / 2;
+    ctx.beginPath();
+    ctx.moveTo(c, c - 6);
+    ctx.lineTo(c + 6, c + 4);
+    ctx.lineTo(c - 6, c + 4);
+    ctx.closePath();
+    ctx.fill();
   });
 
   createCanvasTexture(scene, "tile_carpet_gold", 16, 16, (ctx) => {
@@ -210,8 +248,8 @@ function generateFloorAndWallTextures(scene: Phaser.Scene): void {
     ctx.fillRect(7, 0, 1, 16);
   });
 
-  createCanvasTexture(scene, "tile_stone_past_trixel", 16, 16, (ctx) => {
-    drawTrixelMosaicTile(ctx, ["#b5a68e", "#c6b79f", "#9e8f79", "#bfb19a"], 4);
+  createTrixelCanvasTexture(scene, "tile_stone_past_trixel", 16, 16, (ctx, w) => {
+    drawTrixelMosaicTile(ctx, ["#b5a68e", "#c6b79f", "#9e8f79", "#bfb19a"], w / 4, w);
   });
 
   // Solarpunk floor (East wing)
@@ -228,8 +266,8 @@ function generateFloorAndWallTextures(scene: Phaser.Scene): void {
     ctx.fillRect(14, 14, 2, 2);
   });
 
-  createCanvasTexture(scene, "tile_solarpunk_floor_trixel", 16, 16, (ctx) => {
-    drawTrixelMosaicTile(ctx, ["#e8e0cc", "#f4efe2", "#d8ceb6", "#dfe9dc"], 4);
+  createTrixelCanvasTexture(scene, "tile_solarpunk_floor_trixel", 16, 16, (ctx, w) => {
+    drawTrixelMosaicTile(ctx, ["#e8e0cc", "#f4efe2", "#d8ceb6", "#dfe9dc"], w / 4, w);
   });
 
   // Turquoise canal water (2 animation frames + trixel versions)
@@ -245,12 +283,12 @@ function generateFloorAndWallTextures(scene: Phaser.Scene): void {
       ctx.fillRect((8 - shift + 12) % 12, 11, 5, 1);
     });
 
-    createCanvasTexture(scene, `tile_water_${frame}_trixel`, 16, 16, (ctx) => {
+    createTrixelCanvasTexture(scene, `tile_water_${frame}_trixel`, 16, 16, (ctx, w) => {
       const cols: [string, string, string, string] =
         frame === 0
           ? ["#4ecdc4", "#70ded6", "#37b6ad", "#9ef2ec"]
           : ["#37b6ad", "#4ecdc4", "#9ef2ec", "#5ed7ce"];
-      drawTrixelMosaicTile(ctx, cols, 4);
+      drawTrixelMosaicTile(ctx, cols, w / 4, w);
     });
   }
 

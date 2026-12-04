@@ -2,7 +2,7 @@ import Phaser from "phaser";
 import { MAP_CONFIG, type Exhibit } from "../config/gameConfig";
 import exhibitsRaw from "../data/exhibits.json";
 import { ModalManager } from "../ui/ModalManager";
-import { getTextureDataUrl } from "../utils/pixelSprites";
+import { getTextureDataUrl, TRIXEL_TILE_PALETTES } from "../utils/pixelSprites";
 import {
   loadProgress,
   markConsulted,
@@ -18,6 +18,8 @@ interface FloorTileEntry {
   sprite: Phaser.GameObjects.Image;
   baseKey: string;
   isWater: boolean;
+  col: number;
+  row: number;
 }
 
 interface ExhibitDisplay {
@@ -49,6 +51,8 @@ export class MuseumScene extends Phaser.Scene {
 
   private colliders!: Phaser.Physics.Arcade.StaticGroup;
   private floorTiles: FloorTileEntry[] = [];
+  private trixelFloorGraphics?: Phaser.GameObjects.Graphics;
+  private trixelWaterGraphics?: Phaser.GameObjects.Graphics;
   private exhibitDisplays: ExhibitDisplay[] = [];
 
   private promptBubble!: Phaser.GameObjects.Image;
@@ -121,8 +125,9 @@ export class MuseumScene extends Phaser.Scene {
   private addFloorTile(col: number, row: number, baseKey: string, isWater = false): void {
     const T = MAP_CONFIG.TILE_SIZE;
     const img = this.add.image(col * T + T / 2, row * T + T / 2, this.resolveTileKey(baseKey));
+    img.setDisplaySize(T, T);
     img.setDepth(0);
-    this.floorTiles.push({ sprite: img, baseKey, isWater });
+    this.floorTiles.push({ sprite: img, baseKey, isWater, col, row });
   }
 
   private addColliderTile(col: number, row: number, key: string, depth = 2): Phaser.Physics.Arcade.Image {
@@ -545,10 +550,86 @@ export class MuseumScene extends Phaser.Scene {
     });
   }
 
-  private applyTrixelModeToTiles(): void {
+  private drawTrixelTileTriangles(
+    graphics: Phaser.GameObjects.Graphics,
+    col: number,
+    row: number,
+    colors: [number, number, number, number]
+  ): void {
+    const T = MAP_CONFIG.TILE_SIZE;
+    const sub = 2;
+    const cell = T / sub;
+    const baseX = col * T;
+    const baseY = row * T;
+
+    for (let r = 0; r < sub; r++) {
+      for (let c = 0; c < sub; c++) {
+        const x = baseX + c * cell;
+        const y = baseY + r * cell;
+        const idxA = (row * 3 + col + r * 2 + c) % colors.length;
+        const idxB = (idxA + 1) % colors.length;
+        const flip = (row + col + r + c) % 2 === 1;
+
+        if (!flip) {
+          graphics.fillStyle(colors[idxA], 1);
+          graphics.fillTriangle(x, y, x + cell, y, x, y + cell);
+          graphics.fillStyle(colors[idxB], 1);
+          graphics.fillTriangle(x + cell, y, x + cell, y + cell, x, y + cell);
+        } else {
+          graphics.fillStyle(colors[idxA], 1);
+          graphics.fillTriangle(x, y, x + cell, y, x + cell, y + cell);
+          graphics.fillStyle(colors[idxB], 1);
+          graphics.fillTriangle(x, y, x + cell, y + cell, x, y + cell);
+        }
+      }
+    }
+  }
+
+  private rebuildTrixelFloor(): void {
+    if (!this.trixelFloorGraphics) {
+      this.trixelFloorGraphics = this.add.graphics().setDepth(0);
+    }
+    this.trixelFloorGraphics.clear();
     for (const tile of this.floorTiles) {
-      const base = tile.isWater ? `tile_water_${this.waterFrame}` : tile.baseKey;
-      tile.sprite.setTexture(this.resolveTileKey(base));
+      if (tile.isWater) continue;
+      const palette = TRIXEL_TILE_PALETTES[tile.baseKey];
+      if (!palette) continue;
+      this.drawTrixelTileTriangles(this.trixelFloorGraphics, tile.col, tile.row, palette);
+    }
+    this.rebuildTrixelWater();
+  }
+
+  private rebuildTrixelWater(): void {
+    if (!this.trixelWaterGraphics) {
+      this.trixelWaterGraphics = this.add.graphics().setDepth(0);
+    }
+    this.trixelWaterGraphics.clear();
+    const palette = TRIXEL_TILE_PALETTES[`tile_water_${this.waterFrame}`];
+    if (!palette) return;
+    for (const tile of this.floorTiles) {
+      if (!tile.isWater) continue;
+      this.drawTrixelTileTriangles(this.trixelWaterGraphics, tile.col, tile.row, palette);
+    }
+  }
+
+  private applyTrixelModeToTiles(): void {
+    const trixel = this.progressState.trixelMode;
+    if (trixel && !this.trixelFloorGraphics) {
+      this.rebuildTrixelFloor();
+    }
+    this.trixelFloorGraphics?.setVisible(trixel);
+    this.trixelWaterGraphics?.setVisible(trixel);
+
+    for (const tile of this.floorTiles) {
+      const hasTrianglePalette = Boolean(TRIXEL_TILE_PALETTES[tile.baseKey]) || tile.isWater;
+      if (trixel && hasTrianglePalette) {
+        tile.sprite.setVisible(false);
+      } else {
+        const base = tile.isWater ? `tile_water_${this.waterFrame}` : tile.baseKey;
+        tile.sprite.setVisible(true);
+        tile.sprite.setTexture(this.resolveTileKey(base));
+        tile.sprite.setDisplaySize(MAP_CONFIG.TILE_SIZE, MAP_CONFIG.TILE_SIZE);
+      }
     }
   }
 
@@ -741,9 +822,14 @@ export class MuseumScene extends Phaser.Scene {
     if (this.waterTimer >= 650) {
       this.waterTimer = 0;
       this.waterFrame = this.waterFrame === 0 ? 1 : 0;
-      for (const tile of this.floorTiles) {
-        if (tile.isWater) {
-          tile.sprite.setTexture(this.resolveTileKey(`tile_water_${this.waterFrame}`));
+      if (this.progressState.trixelMode) {
+        this.rebuildTrixelWater();
+      } else {
+        for (const tile of this.floorTiles) {
+          if (tile.isWater) {
+            tile.sprite.setTexture(this.resolveTileKey(`tile_water_${this.waterFrame}`));
+            tile.sprite.setDisplaySize(MAP_CONFIG.TILE_SIZE, MAP_CONFIG.TILE_SIZE);
+          }
         }
       }
     }
