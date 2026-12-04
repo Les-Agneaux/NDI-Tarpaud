@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Musée 2006–2046 — Exposition Solarpunk | Nuit de l'Info 2026</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Press+Start+2P&family=VT323&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="site-nav">
+      <div class="site-nav-inner">
+        <a href="#hero" class="nav-brand">
+          <span class="trixel-mark" aria-hidden="true">▲</span>
+          <span>MUSÉE 2006–2046</span>
+          <span class="tag-ndi">NDI 2026</span>
+        </a>
+        <nav class="nav-links" aria-label="Navigation principale">
+          <a href="#concept">Concept</a>
+          <a href="#preview">Aperçu</a>
+          <a href="#wings">3 Ailes</a>
+          <a href="#tech">Accessibilité &amp; Tech</a>
+        </nav>
+        <div class="nav-actions">
+          <button id="sfx-toggle" class="pixel-btn small" type="button" aria-pressed="true">
+            ♪ SFX: ON
+          </button>
+          <a
+            href="/game/"
+            data-game-link
+            class="pixel-btn primary small"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            ▶ Jouer
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section id="hero" class="hero-section">
+        <canvas id="solarpunk-sky" aria-hidden="true"></canvas>
+        <div class="hero-content">
+          <div class="hero-badge">NUIT DE L'INFO 2026 • SUJET 1 • ÉQUIPE TARPAUD</div>
+          <h1 class="pixel-title">MUSÉE 2006–2046</h1>
+          <p class="hero-subtitle">
+            Des fondations de l'Open Source aux verrières <strong>solarpunk</strong> de 2046 : explorez un musée en pixel &amp; trixel art aux côtés d'<strong>Archibald</strong>, le hibou-automate conservateur.
+          </p>
+
+          <div class="diorama museum-card">
+            <div class="diorama-stage" aria-hidden="true">
+              <div class="diorama-item" title="Open Source 2006">💻</div>
+              <div class="diorama-item" title="CRISPR &amp; ARNm">🧬</div>
+              <div class="owl-badge">
+                <div class="pixel-owl"></div>
+                <span>Archibald</span>
+              </div>
+              <div class="diorama-item" title="Récifs Bio-Imprimés 2034">🪸</div>
+              <div class="diorama-item" title="Réseau des Communs 2046">🌿</div>
+            </div>
+            <p class="diorama-caption">
+              4 œuvres fondatrices (2006–2025) • 5 mémoires solarpunk à restaurer (2029–2046)
+            </p>
+          </div>
+
+          <div class="hero-actions">
+            <a
+              href="/game/"
+              data-game-link
+              class="pixel-btn primary"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              ▶ Jouer au Musée
+            </a>
+            <a href="#preview" class="pixel-btn">🦉 Tester une Restauration</a>
+          </div>
+
+          <div class="hero-stats museum-card">
+            <div class="stat-slot">
+              <span class="stat-num">3</span>
+              <span class="stat-lbl">Ailes reliées</span>
+            </div>
+            <div class="stat-slot">
+              <span class="stat-num">4</span>
+              <span class="stat-lbl">Archives 2006–2025</span>
+            </div>
+            <div class="stat-slot">
+              <span class="stat-num">5</span>
+              <span class="stat-lbl">Mémoires Solarpunk</span>
+            </div>
+            <div class="stat-slot">
+              <span class="stat-num">100%</span>
+              <span class="stat-lbl">Accessible Clavier</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="concept" class="section">
+        <div class="section-head">
+          <span class="section-kicker">01 // L'EXPÉRIENCE</span>
+          <h2>Un Musée Chaleureux vers un Futur Optimiste</h2>
+        </div>
+
+        <div class="pillars-grid">
+          <article class="museum-card pillar-card">
+            <div class="pillar-icon" aria-hidden="true">🏛️</div>
+            <h3>Aile 2006–2026 : Les Fondations</h3>
+            <p>
+              Parquet chaud, boiseries muséales et lumière ambrée : redécouvrez les grandes avancées collectives de la Nuit de l'Info à la bascule des énergies renouvelables.
+            </p>
+          </article>
+
+          <article class="museum-card pillar-card solarpunk">
+            <div class="pillar-icon" aria-hidden="true">🌱</div>
+            <h3>Aile 2026–2046 : Horizon Solarpunk</h3>
+            <p>
+              Ravivez 5 mémoires qui s'effacent via de courts quiz bienveillants. Chaque réussite dissipe la brume et illumine la verrière de pollen doré.
+            </p>
+          </article>
+
+          <article class="museum-card pillar-card">
+            <div class="pillar-icon" aria-hidden="true">🔺</div>
+            <h3>Pixel Art &amp; Facettes Trixel</h3>
+            <p>
+              Rendu Phaser 3 en pixel art net (zoom ×3) enrichi d'un mode <strong>Rendu Trixel</strong> activable inspiré des facettes triangulaires de PlanetSmith.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section id="preview" class="section">
+        <div class="section-head">
+          <span class="section-kicker">02 // APERÇU INTERACTIF</span>
+          <h2>Testez l'Inspection &amp; la Restauration</h2>
+          <p class="section-desc">
+            Sélectionnez un socle ci-dessous pour découvrir les dialogues d'Archibald avant d'entrer dans le jeu.
+          </p>
+        </div>
+
+        <div class="preview-arena museum-card">
+          <div class="preview-hud">
+            <span>ZONE : <strong id="preview-wing">Hall &amp; Galeries</strong></span>
+            <span>MÉMOIRES TESTÉES : <strong id="preview-counter">0 / 3</strong></span>
+          </div>
+
+          <div class="preview-pedestals">
+            <button class="pedestal-btn" data-exhibit="2006" type="button">
+              <span class="ped-emoji" aria-hidden="true">💻</span>
+              <span class="ped-year">2006</span>
+              <span class="ped-title">Nuit de l'Info &amp; Open Source</span>
+              <span class="ped-state" id="ped-state-2006">Archive intacte</span>
+            </button>
+            <button class="pedestal-btn" data-exhibit="2034" type="button">
+              <span class="ped-emoji" aria-hidden="true">🪸</span>
+              <span class="ped-year">2034</span>
+              <span class="ped-title">Récifs Bio-Imprimés</span>
+              <span class="ped-state" id="ped-state-2034">À restaurer</span>
+            </button>
+            <button class="pedestal-btn" data-exhibit="2046" type="button">
+              <span class="ped-emoji" aria-hidden="true">🌿</span>
+              <span class="ped-year">2046</span>
+              <span class="ped-title">Réseau des Communs</span>
+              <span class="ped-state" id="ped-state-2046">À restaurer</span>
+            </button>
+          </div>
+
+          <div class="archibald-box" role="region" aria-live="polite">
+            <div class="archibald-avatar" aria-hidden="true">🦉</div>
+            <div class="archibald-copy">
+              <div class="archibald-speaker" id="preview-speaker">Archibald — Conservateur</div>
+              <p id="preview-text">
+                Hoo-hoo ! Cliquez sur l'un des trois socles ci-dessus pour lire sa plaque ou restaurer une mémoire solarpunk.
+              </p>
+              <div class="preview-choices" id="preview-choices" hidden></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="wings" class="section">
+        <div class="section-head">
+          <span class="section-kicker">03 // PLAN DU MUSÉE (45 × 20 TUILES)</span>
+          <h2>Trois Espaces Reliés d'un Seul Tenant</h2>
+        </div>
+
+        <div class="wings-layout">
+          <div class="wing-tabs" role="tablist" aria-label="Ailes du musée">
+            <button class="wing-tab active" data-wing="west" type="button" role="tab" aria-selected="true">
+              <span class="wing-code">AILE OUEST • x: 1..14</span>
+              <span class="wing-name">2006–2026 : Les Fondations</span>
+            </button>
+            <button class="wing-tab" data-wing="center" type="button" role="tab" aria-selected="false">
+              <span class="wing-code">HALL CENTRAL • x: 15..29</span>
+              <span class="wing-name">Accueil &amp; Archibald</span>
+            </button>
+            <button class="wing-tab" data-wing="east" type="button" role="tab" aria-selected="false">
+              <span class="wing-code">AILE EST • x: 30..43</span>
+              <span class="wing-name">2026–2046 : L'Horizon Solarpunk</span>
+            </button>
+          </div>
+
+          <aside class="museum-card wing-inspector" id="wing-inspector">
+            <div class="inspector-top">
+              <span class="wing-pill" id="wing-badge">AILE OUEST</span>
+              <span class="wing-coords" id="wing-coords">Tuiles x: 1..14</span>
+            </div>
+            <h3 id="wing-title">Les Fondations (2006–2026)</h3>
+            <p id="wing-desc">
+              Une galerie boisée aux tons ambrés regroupant quatre réussites réelles de l'humanité : Open Source &amp; Nuit de l'Info (2006), CRISPR (2012), vaccins à ARNm (2020) et énergies renouvelables (2025).
+            </p>
+            <ul class="wing-meta">
+              <li><strong>Ambiance :</strong> <span id="wing-mood">Parquet chaud, pierre muséale, cadres dorés</span></li>
+              <li><strong>Interactions :</strong> <span id="wing-actions">4 socles intacts à consulter avec [E]</span></li>
+            </ul>
+          </aside>
+        </div>
+      </section>
+
+      <section id="tech" class="section">
+        <div class="section-head">
+          <span class="section-kicker">04 // ARCHITECTURE &amp; ACCESSIBILITÉ</span>
+          <h2>Pensé pour Être Jouable par Tous</h2>
+        </div>
+
+        <div class="specs-grid">
+          <article class="museum-card spec-box">
+            <h3>♿ Accessibilité Native</h3>
+            <p>
+              Barre supérieure avec <strong>Mode Lecture Facile</strong> (police haute lisibilité, contraste renforcé) et <strong>Guide / Visite rapide</strong> permettant de compléter le musée entièrement au clavier ou lecteur d'écran.
+            </p>
+          </article>
+          <article class="museum-card spec-box">
+            <h3>🎮 Phaser 3 + Overlay HTML5</h3>
+            <p>
+              Carte fluide 45×20 en TypeScript + Vite avec sprites procéduraux 16×16/24×24 et modales natives <code>&lt;dialog&gt;</code> gérant focus clavier et <code>Échap</code>.
+            </p>
+          </article>
+          <article class="museum-card spec-box">
+            <h3>💾 Progression Locale</h3>
+            <p>
+              Sauvegarde instantanée dans <code>localStorage</code> des œuvres consultées, des mémoires restaurées, des préférences visuelles et du Certificat de Conservateur du Futur.
+            </p>
+          </article>
+          <article class="museum-card spec-box">
+            <h3>🐳 Double Service Docker</h3>
+            <p>
+              Site vitrine (<code>:8080</code>) et jeu Phaser (<code>:8081</code>) orchestrés via <code>docker-compose.yml</code> avec URL du jeu configurable.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section cta-section">
+        <div class="museum-card cta-box">
+          <span class="cta-pill">PRÊT À EXPLORER LE MUSÉE ?</span>
+          <h2>Ravivez les Mémoires de 2026 à 2046</h2>
+          <p>
+            Déplacez-vous avec les flèches ou ZQSD, interagissez avec E / Espace, ou activez le Guide rapide pour une exploration directe.
+          </p>
+          <div class="cta-actions">
+            <a
+              href="/game/"
+              data-game-link
+              class="pixel-btn primary"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              ▶ Lancer le Jeu Maintenant
+            </a>
+          </div>
+          <p class="game-url-note">
+            URL du jeu configurée : <code id="resolved-game-url">/game/</code>
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>Musée 2006–2046 • Nuit de l'Info 2026 (Équipe Tarpaud) — Sujet 1 : Musée des réussites de l'Humanité</p>
+    </footer>
+
+    <script src="./config.js" onerror="this.remove()"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
