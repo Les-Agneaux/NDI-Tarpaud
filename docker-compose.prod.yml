@@ -1,6 +1,6 @@
 services:
   web:
-    image: ghcr.io/thewarior73/ndi-tarpaud-web:latest
+    image: ghcr.io/les-agneaux/ndi-tarpaud-web:latest
     ports:
       - "8080:80"
     environment:
@@ -10,5 +10,5 @@ services:
     restart: unless-stopped
 
   game:
-    image: ghcr.io/thewarior73/ndi-tarpaud-game:latest
+    image: ghcr.io/les-agneaux/ndi-tarpaud-game:latest
     restart: unless-stopped
