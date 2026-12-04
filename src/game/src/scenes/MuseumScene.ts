@@ -32,6 +32,16 @@ interface ExhibitDisplay {
 	phaseOffset: number;
 }
 
+interface MuseumRoomPortal {
+  id: "informatique" | "inventions" | "pizza";
+  label: string;
+  doorX: number;
+  doorY: number;
+  destX: number;
+  destY: number;
+  color: number;
+}
+
 type InteractableTarget =
   | { kind: "exhibit"; display: ExhibitDisplay; x: number; y: number }
   | { kind: "archibald"; x: number; y: number }
