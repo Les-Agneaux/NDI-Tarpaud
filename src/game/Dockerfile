@@ -7,6 +7,8 @@ RUN npm ci
 
 COPY tsconfig.json vite.config.ts index.html ./
 COPY src ./src
+ARG APP_VERSION=v0-docker
+ENV APP_VERSION=${APP_VERSION}
 RUN npm run build
 
 # Stage 2: Serve static assets with Nginx
