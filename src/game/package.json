@@ -1,19 +1,20 @@
 {
-  "name": "musee-2006-2046-game",
-  "version": "1.0.0",
-  "private": true,
-  "description": "Musée 2006-2046 (NDI 2026) — Jeu web 2D en pixel/trixel art sous Phaser 3",
-  "type": "module",
-  "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
-  },
-  "dependencies": {
-    "phaser": "^3.88.2"
-  },
-  "devDependencies": {
-    "typescript": "^5.7.3",
-    "vite": "^6.2.0"
-  }
+	"name": "musee-2006-2046-game",
+	"version": "1.0.0",
+	"private": true,
+	"description": "Musée 2006-2046 (NDI 2026) — Jeu web 2D en pixel/trixel art sous Phaser 3",
+	"type": "module",
+	"scripts": {
+		"dev": "vite",
+		"build": "tsc --noEmit && vite build",
+		"preview": "vite preview"
+	},
+	"dependencies": {
+		"phaser": "^3.88.2"
+	},
+	"devDependencies": {
+		"typescript": "^5.7.3",
+		"vite": "^6.2.0"
+	}
 }
+

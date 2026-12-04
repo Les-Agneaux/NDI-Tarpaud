@@ -1,14 +1,15 @@
 services:
-  web:
-    image: ghcr.io/les-agneaux/ndi-tarpaud-web:latest
-    ports:
-      - "8080:80"
-    environment:
-      GAME_URL: ${GAME_URL:-}
-    depends_on:
-      - game
-    restart: unless-stopped
+    web:
+        image: ghcr.io/les-agneaux/ndi-tarpaud-web:latest
+        ports:
+            - "8080:80"
+        environment:
+            GAME_URL: ${GAME_URL:-}
+        depends_on:
+            - game
+        restart: unless-stopped
 
-  game:
-    image: ghcr.io/les-agneaux/ndi-tarpaud-game:latest
-    restart: unless-stopped
+    game:
+        image: ghcr.io/les-agneaux/ndi-tarpaud-game:latest
+        restart: unless-stopped
+

@@ -1,14 +1,15 @@
 services:
-  web:
-    build:
-      context: ./src/web
-    ports:
-      - "8080:80"
-    restart: unless-stopped
+    web:
+        build:
+            context: ./src/web
+        ports:
+            - "8080:80"
+        restart: unless-stopped
 
-  game:
-    build:
-      context: ./src/game
-    ports:
-      - "8081:80"
-    restart: unless-stopped
+    game:
+        build:
+            context: ./src/game
+        ports:
+            - "8081:80"
+        restart: unless-stopped
+

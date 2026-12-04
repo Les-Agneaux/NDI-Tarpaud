@@ -4,32 +4,32 @@ import exhibitsRaw from "../data/exhibits.json";
 import { ModalManager } from "../ui/ModalManager";
 import { getTextureDataUrl, TRIXEL_TILE_PALETTES } from "../utils/pixelSprites";
 import {
-  loadProgress,
-  markConsulted,
-  markRestored,
-  resetProgression,
-  setEasyReading,
-  setSeenIntro,
-  setTrixelMode,
-  type MuseumProgressState,
+	loadProgress,
+	markConsulted,
+	markRestored,
+	resetProgression,
+	setEasyReading,
+	setSeenIntro,
+	setTrixelMode,
+	type MuseumProgressState,
 } from "../utils/storage";
 
 interface FloorTileEntry {
-  sprite: Phaser.GameObjects.Image;
-  baseKey: string;
-  isWater: boolean;
-  col: number;
-  row: number;
+	sprite: Phaser.GameObjects.Image;
+	baseKey: string;
+	isWater: boolean;
+	col: number;
+	row: number;
 }
 
 interface ExhibitDisplay {
-  exhibit: Exhibit;
-  pedestal: Phaser.Physics.Arcade.Image;
-  artwork: Phaser.GameObjects.Image;
-  badge: Phaser.GameObjects.Image;
-  yearTag: Phaser.GameObjects.Text;
-  baseArtY: number;
-  phaseOffset: number;
+	exhibit: Exhibit;
+	pedestal: Phaser.Physics.Arcade.Image;
+	artwork: Phaser.GameObjects.Image;
+	badge: Phaser.GameObjects.Image;
+	yearTag: Phaser.GameObjects.Text;
+	baseArtY: number;
+	phaseOffset: number;
 }
 
 interface MuseumRoomPortal {
@@ -48,7 +48,9 @@ type InteractableTarget =
   | { kind: "board"; x: number; y: number }
   | { kind: "roulette"; x: number; y: number }
   | { kind: "portal"; portal: MuseumRoomPortal; x: number; y: number }
-  | { kind: "return"; x: number; y: number };
+  | { kind: "return"; x: number; y: number }
+  | { kind: "outside"; x: number; y: number }
+  | { kind: "inside"; x: number; y: number };
 
 const EXHIBITS: Exhibit[] = exhibitsRaw as Exhibit[];
 
@@ -64,7 +66,9 @@ export class MuseumScene extends Phaser.Scene {
   private wheelContainer!: Phaser.GameObjects.Container;
   private wheelSpinning = false;
   private transitioning = false;
-  private currentRoom: "hall" | MuseumRoomPortal["id"] = "hall";
+  private currentRoom: "hall" | MuseumRoomPortal["id"] | "outside" = "hall";
+  private readonly outsideDoor = { x: 22 * 16 + 8, y: 18 * 16 + 4 };
+  private readonly insideDoor = { x: 22 * 16 + 8, y: 21 * 16 + 8 };
   private readonly roomPortals: MuseumRoomPortal[] = [
     { id: "informatique", label: "INFORMATIQUE", doorX: 17 * 16 + 8, doorY: 13 * 16 + 8, destX: 7 * 16 + 8, destY: 10 * 16 + 8, color: 0x4f8fc8 },
     { id: "inventions", label: "INVENTIONS", doorX: 22 * 16 + 8, doorY: 13 * 16 + 8, destX: 22 * 16 + 8, destY: 16 * 16 + 8, color: 0x9b75b8 },
@@ -162,13 +166,13 @@ export class MuseumScene extends Phaser.Scene {
   }
 
   private buildTilemap(): void {
-    const { COLS, ROWS } = MAP_CONFIG;
+    const { COLS, INDOOR_ROWS, ROWS } = MAP_CONFIG;
 
-    for (let row = 0; row < ROWS; row++) {
+    for (let row = 0; row < INDOOR_ROWS; row++) {
       for (let col = 0; col < COLS; col++) {
         const isNorthFrame = row <= 1;
         const isNorthWall = row === 2;
-        const isSouthWall = row === ROWS - 1;
+        const isSouthWall = row === INDOOR_ROWS - 1;
         const isOuterSide = col === 0 || col === COLS - 1;
         const isWestArchWall = col === MAP_CONFIG.WEST_END_X && (row < 8 || row > 12);
         const isEastArchWall = col === MAP_CONFIG.EAST_START_X && (row < 8 || row > 12);
@@ -197,7 +201,7 @@ export class MuseumScene extends Phaser.Scene {
               blocker.refreshBody();
             }
           } else {
-            this.addColliderTile(col, row, wallKey, isSouthWall ? 999 : 2);
+            this.addColliderTile(col, row, wallKey, isSouthWall ? 19 * 16 : 2);
           }
           continue;
         }
@@ -242,12 +246,94 @@ export class MuseumScene extends Phaser.Scene {
         }
 
         // Welcome mat near south entrance
-        if (row === ROWS - 2 && col >= 21 && col <= 23) {
+        if (row === INDOOR_ROWS - 2 && col >= 21 && col <= 23) {
           this.addFloorTile(col, row, "tile_rug_entry");
           continue;
         }
 
         this.addFloorTile(col, row, this.pickWingFloor(col, row));
+      }
+    }
+
+    // --- Outdoor Solarpunk Museum Facade & Luxurious Gardens (rows 20..ROWS-1) ---
+    for (let row: number = INDOOR_ROWS; row < ROWS; row++) {
+      for (let col: number = 0; col < COLS; col++) {
+        const isFacadeRow = row === INDOOR_ROWS;
+        const isGardenSouthBorder = row === ROWS - 1;
+        const isGardenSideBorder = col === 0 || col === COLS - 1;
+
+        if (isFacadeRow) {
+          this.addFloorTile(col, row, "tile_garden_path");
+          const isGlassWindow = (col >= 4 && col <= 12) || (col >= 18 && col <= 26) || (col >= 32 && col <= 40);
+          const facadeKey = isGlassWindow ? "tile_greenhouse_glass" : "tile_museum_facade";
+          this.addColliderTile(col, row, facadeKey, row * 16);
+          continue;
+        }
+
+        if (isGardenSouthBorder || isGardenSideBorder) {
+          this.addFloorTile(col, row, "tile_grass_lush");
+          this.addColliderTile(col, row, "tile_hedge_lush", row * 16);
+          continue;
+        }
+
+        // Reflecting ponds in west & east garden corners
+        const isWestPond = row >= 24 && row <= 26 && col >= 4 && col <= 8;
+        const isEastPond = row >= 24 && row <= 26 && col >= 36 && col <= 40;
+        if (isWestPond || isEastPond) {
+          this.addFloorTile(col, row, "tile_water_0", true);
+          const pondBody = this.colliders.create(col * 16 + 8, row * 16 + 8, "tile_water_0") as Phaser.Physics.Arcade.Image;
+          pondBody.setVisible(false);
+          pondBody.refreshBody();
+          continue;
+        }
+
+        // Solar panel orchards (west & east sunlit arrays)
+        const isWestSolar = (row === 31 || row === 33) && col >= 5 && col <= 11 && col % 2 === 1;
+        const isEastSolar = (row === 31 || row === 33) && col >= 33 && col <= 39 && col % 2 === 1;
+        if (isWestSolar || isEastSolar) {
+          this.addFloorTile(col, row, "tile_grass_lush");
+          this.addColliderTile(col, row, "tile_solar_panel", row * 16);
+          continue;
+        }
+
+        // Central plaza & main sandstone promenades
+        const isMainVerticalPath = col >= 21 && col <= 23 && row >= 21 && row <= 34;
+        const isPlaza = col >= 18 && col <= 26 && row >= 26 && row <= 30;
+        const isCrossPromenade = row >= 27 && row <= 29 && col >= 10 && col <= 34;
+        if (isMainVerticalPath || isPlaza || isCrossPromenade) {
+          this.addFloorTile(col, row, "tile_garden_path");
+          continue;
+        }
+
+        // Sculpted hedge borders around flower beds
+        const isHedgeAccent =
+          ((row === 22 || row === 34) && (col === 15 || col === 29)) ||
+          ((row === 25 || row === 31) && (col === 16 || col === 28));
+        if (isHedgeAccent) {
+          this.addFloorTile(col, row, "tile_grass_lush");
+          this.addColliderTile(col, row, "tile_hedge_lush", row * 16);
+          continue;
+        }
+
+        // Luxurious flower beds
+        const isFlowerPatch1 =
+          (row >= 23 && row <= 25 && ((col >= 16 && col <= 18) || (col >= 26 && col <= 28))) ||
+          (row >= 31 && row <= 33 && col >= 16 && col <= 19);
+        const isFlowerPatch2 =
+          (row >= 31 && row <= 33 && col >= 25 && col <= 28) ||
+          (row === 22 && ((col >= 6 && col <= 10) || (col >= 34 && col <= 38)));
+
+        if (isFlowerPatch1) {
+          this.addFloorTile(col, row, "tile_flower_bed_1");
+          continue;
+        }
+        if (isFlowerPatch2) {
+          this.addFloorTile(col, row, "tile_flower_bed_2");
+          continue;
+        }
+
+        const useClover = (col * 7 + row * 13) % 5 === 0;
+        this.addFloorTile(col, row, useClover ? "tile_grass_clover" : "tile_grass_lush");
       }
     }
 
@@ -278,7 +364,7 @@ export class MuseumScene extends Phaser.Scene {
     }
 
     if (col < MAP_CONFIG.WEST_END_X) {
-      if (col === 1 || row === 3 || row === MAP_CONFIG.ROWS - 2) {
+      if (col === 1 || row === 3 || row === MAP_CONFIG.INDOOR_ROWS - 2) {
         return "tile_stone_past";
       }
       return "tile_wood_past";
@@ -319,17 +405,60 @@ export class MuseumScene extends Phaser.Scene {
       plant.refreshBody();
     }
 
-    // Cozy museum benches
+    // Cozy museum benches (indoor + outdoor gardens)
     const benchCoords: Array<[number, number]> = [
       [7.5, 16],
       [18.5, 15.5],
       [26.5, 15.5],
+      [19.5, 25.5],
+      [25.5, 25.5],
+      [19.5, 31.5],
+      [25.5, 31.5],
     ];
     for (const [col, row] of benchCoords) {
       const bench = this.colliders.create(col * T, row * T, "prop_bench") as Phaser.Physics.Arcade.Image;
       bench.setSize(28, 10).setOffset(2, 4);
       bench.setDepth(row * T);
       bench.refreshBody();
+    }
+
+    // Outdoor Solarpunk Garden Props
+    const fountain = this.colliders.create(22 * T + 8, 28 * T + 8, "prop_fountain") as Phaser.Physics.Arcade.Image;
+    fountain.setSize(26, 18).setOffset(3, 10);
+    fountain.setDepth(28 * T + 8);
+    fountain.refreshBody();
+
+    const solarTrees: Array<[number, number]> = [
+      [3, 22], [13, 23], [31, 23], [41, 22],
+      [3, 29], [13, 30], [31, 30], [41, 29],
+      [3, 35], [14, 35], [30, 35], [41, 35],
+    ];
+    for (const [col, row] of solarTrees) {
+      const tree = this.colliders.create(col * T + 8, row * T + 4, "prop_solar_tree") as Phaser.Physics.Arcade.Image;
+      tree.setSize(12, 10).setOffset(6, 20);
+      tree.setDepth(row * T + 12);
+      tree.refreshBody();
+    }
+
+    const pergolas: Array<[number, number]> = [
+      [22.5, 20.5],
+      [8.5, 28],
+      [36.5, 28],
+    ];
+    for (const [col, row] of pergolas) {
+      const pergola = this.add.image(col * T, row * T, "prop_pergola_solar");
+      pergola.setDepth(row * T + 16);
+    }
+
+    const turbines: Array<[number, number]> = [
+      [8, 35],
+      [36, 35],
+    ];
+    for (const [col, row] of turbines) {
+      const turbine = this.colliders.create(col * T + 8, row * T + 4, "prop_wind_turbine") as Phaser.Physics.Arcade.Image;
+      turbine.setSize(10, 8).setOffset(7, 22);
+      turbine.setDepth(row * T + 10);
+      turbine.refreshBody();
     }
 
     // Central Hall Progress Board
@@ -406,6 +535,16 @@ export class MuseumScene extends Phaser.Scene {
   private buildRoomPortals(): void {
     // The three doors sit together in the hub. Each one leads to a distinct wing of the map.
     for (const portal of this.roomPortals) {
+      const glow = this.add.circle(portal.doorX, portal.doorY, 18, portal.color, 0.22).setDepth(portal.doorY - 1);
+      this.tweens.add({
+        targets: glow,
+        alpha: 0.45,
+        scale: 1.15,
+        duration: 1200,
+        yoyo: true,
+        repeat: -1,
+      });
+
       const door = this.add.graphics().setPosition(portal.doorX, portal.doorY).setDepth(portal.doorY);
       door.fillStyle(0x244b3b, 1);
       door.fillRoundedRect(-13, -22, 26, 42, 5);
@@ -415,16 +554,80 @@ export class MuseumScene extends Phaser.Scene {
       door.fillRoundedRect(-8, -17, 16, 32, 3);
       door.fillStyle(0xf4ead5, 1);
       door.fillCircle(5, 1, 1.5);
+
+      const hit = this.add
+        .rectangle(portal.doorX, portal.doorY, 30, 44, 0x000000, 0)
+        .setDepth(portal.doorY + 2)
+        .setInteractive({ useHandCursor: true });
+      hit.on("pointerdown", () => {
+        if (!this.modalOpen && this.isNear(portal.doorX, portal.doorY, 44)) {
+          this.enterRoom(portal);
+        }
+      });
+
       this.add.text(portal.doorX, portal.doorY + 25, portal.label, {
         fontFamily: '"Press Start 2P", monospace', fontSize: "4px", color: "#f4ead5",
         backgroundColor: "#244b3b", padding: { x: 3, y: 2 },
       }).setOrigin(0.5).setDepth(portal.doorY + 1);
     }
 
+    // Center-bottom portal to go outside into the Solarpunk Gardens
+    const outGlow = this.add.circle(this.outsideDoor.x, this.outsideDoor.y, 20, 0x52b788, 0.28).setDepth(this.outsideDoor.y - 1);
+    this.tweens.add({
+      targets: outGlow,
+      alpha: 0.55,
+      scale: 1.18,
+      duration: 1100,
+      yoyo: true,
+      repeat: -1,
+    });
+    const outDoor = this.add.graphics().setPosition(this.outsideDoor.x, this.outsideDoor.y).setDepth(this.outsideDoor.y);
+    outDoor.fillStyle(0x1b4332, 1);
+    outDoor.fillRoundedRect(-14, -18, 28, 32, 5);
+    outDoor.lineStyle(2, 0xffd166, 1);
+    outDoor.strokeRoundedRect(-14, -18, 28, 32, 5);
+    outDoor.fillStyle(0x52b788, 0.92);
+    outDoor.fillRoundedRect(-9, -13, 18, 22, 3);
+    const outHit = this.add
+      .rectangle(this.outsideDoor.x, this.outsideDoor.y, 32, 36, 0x000000, 0)
+      .setDepth(this.outsideDoor.y + 2)
+      .setInteractive({ useHandCursor: true });
+    outHit.on("pointerdown", () => {
+      if (!this.modalOpen && this.isNear(this.outsideDoor.x, this.outsideDoor.y, 44)) {
+        this.goOutside();
+      }
+    });
+    this.add.text(this.outsideDoor.x, this.outsideDoor.y - 24, "JARDINS SOLARPUNK", {
+      fontFamily: '"Press Start 2P", monospace', fontSize: "4px", color: "#ffd166",
+      backgroundColor: "#1b4332", padding: { x: 3, y: 2 },
+    }).setOrigin(0.5).setDepth(this.outsideDoor.y + 1);
+
+    // Outdoor return portal back inside the museum
+    const inDoor = this.add.graphics().setPosition(this.insideDoor.x, this.insideDoor.y).setDepth(this.insideDoor.y);
+    inDoor.fillStyle(0x244b3b, 0.95);
+    inDoor.fillRoundedRect(-14, -15, 28, 30, 5);
+    inDoor.lineStyle(2, 0xffd166, 1);
+    inDoor.strokeRoundedRect(-14, -15, 28, 30, 5);
+    inDoor.fillStyle(0x4ecdc4, 0.85);
+    inDoor.fillRoundedRect(-9, -10, 18, 20, 3);
+    const inHit = this.add
+      .rectangle(this.insideDoor.x, this.insideDoor.y, 32, 34, 0x000000, 0)
+      .setDepth(this.insideDoor.y + 2)
+      .setInteractive({ useHandCursor: true });
+    inHit.on("pointerdown", () => {
+      if (!this.modalOpen && this.isNear(this.insideDoor.x, this.insideDoor.y, 44)) {
+        this.goInside();
+      }
+    });
+    this.add.text(this.insideDoor.x, this.insideDoor.y + 20, "ENTRER AU MUSÉE", {
+      fontFamily: '"Press Start 2P", monospace', fontSize: "4px", color: "#f4ead5",
+      backgroundColor: "#1b4332", padding: { x: 3, y: 2 },
+    }).setOrigin(0.5).setDepth(this.insideDoor.y + 1);
+
     // Return markers are placed inside each exhibition wing.
     const returnPoints = [
       { x: 13 * 16 + 8, y: 10 * 16 + 8 },
-      { x: 22 * 16 + 8, y: 18 * 16 + 8 },
+      { x: 22 * 16 + 8, y: 16 * 16 + 8 },
       { x: 31 * 16 + 8, y: 10 * 16 + 8 },
     ];
     for (const point of returnPoints) {
@@ -437,6 +640,15 @@ export class MuseumScene extends Phaser.Scene {
       marker.lineBetween(-5, 0, 5, 0);
       marker.lineBetween(1, -4, 5, 0);
       marker.lineBetween(1, 4, 5, 0);
+      const retHit = this.add
+        .rectangle(point.x, point.y, 28, 34, 0x000000, 0)
+        .setDepth(point.y + 2)
+        .setInteractive({ useHandCursor: true });
+      retHit.on("pointerdown", () => {
+        if (!this.modalOpen && this.isNear(point.x, point.y, 44)) {
+          this.returnToHall();
+        }
+      });
       this.add.text(point.x, point.y + 20, "RETOUR AU HALL", {
         fontFamily: '"Press Start 2P", monospace', fontSize: "4px", color: "#f4ead5",
         backgroundColor: "#244b3b", padding: { x: 3, y: 2 },
@@ -504,7 +716,7 @@ export class MuseumScene extends Phaser.Scene {
     const T = MAP_CONFIG.TILE_SIZE;
     const eastX = MAP_CONFIG.EAST_START_X * T;
     const eastW = (MAP_CONFIG.COLS - MAP_CONFIG.EAST_START_X) * T;
-    const roomH = MAP_CONFIG.ROWS * T;
+    const roomH = MAP_CONFIG.INDOOR_ROWS * T;
 
     // Mist/desaturation veil over East Wing (fades away as exhibits are restored)
     this.eastMistOverlay = this.add.rectangle(eastX + eastW / 2, roomH / 2, eastW, roomH, 0x6c7a89, 0.36);
@@ -654,6 +866,7 @@ export class MuseumScene extends Phaser.Scene {
     });
   }
 
+  /** Renders upright equilateral triangles (flat horizontal base, 60 deg sides) across the floor. */
   private drawTrixelTileTriangles(
     graphics: Phaser.GameObjects.Graphics,
     col: number,
@@ -661,29 +874,36 @@ export class MuseumScene extends Phaser.Scene {
     colors: [number, number, number, number]
   ): void {
     const T = MAP_CONFIG.TILE_SIZE;
-    const sub = 2;
-    const cell = T / sub;
     const baseX = col * T;
     const baseY = row * T;
+    const s = 8; // Side length of each equilateral triangle (24px on screen at zoom 3)
+    const h = (s * Math.sqrt(3)) / 2;
 
-    for (let r = 0; r < sub; r++) {
-      for (let c = 0; c < sub; c++) {
-        const x = baseX + c * cell;
-        const y = baseY + r * cell;
-        const idxA = (row * 3 + col + r * 2 + c) % colors.length;
-        const idxB = (idxA + 1) % colors.length;
-        const flip = (row + col + r + c) % 2 === 1;
+    const rMin = Math.floor(baseY / h);
+    const rMax = Math.ceil((baseY + T) / h);
+    const cMin = Math.floor(baseX / (s / 2)) - 2;
+    const cMax = Math.ceil((baseX + T) / (s / 2)) + 1;
 
-        if (!flip) {
-          graphics.fillStyle(colors[idxA], 1);
-          graphics.fillTriangle(x, y, x + cell, y, x, y + cell);
-          graphics.fillStyle(colors[idxB], 1);
-          graphics.fillTriangle(x + cell, y, x + cell, y + cell, x, y + cell);
+    for (let r = rMin; r <= rMax; r++) {
+      const y0 = r * h;
+      const y1 = y0 + h;
+      const xOffset = r % 2 === 1 ? -s / 2 : 0;
+
+      for (let c = cMin; c <= cMax; c++) {
+        const x = c * (s / 2) + xOffset;
+        const upright = (r + c + 1000) % 2 === 0;
+        const cx = x + s / 2;
+        const cy = upright ? y0 + (2 * h) / 3 : y0 + h / 3;
+
+        // Draw each equilateral triangle once, owned by the tile containing its centroid
+        if (Math.floor(cx / T) !== col || Math.floor(cy / T) !== row) continue;
+
+        const idx = Math.abs(r * 3 + c + col + row) % colors.length;
+        graphics.fillStyle(colors[idx], 1);
+        if (upright) {
+          graphics.fillTriangle(x + s / 2, y0, x + s, y1, x, y1);
         } else {
-          graphics.fillStyle(colors[idxA], 1);
-          graphics.fillTriangle(x, y, x + cell, y, x + cell, y + cell);
-          graphics.fillStyle(colors[idxB], 1);
-          graphics.fillTriangle(x, y, x + cell, y + cell, x, y + cell);
+          graphics.fillTriangle(x, y0, x + s, y0, x + s / 2, y1);
         }
       }
     }
@@ -851,23 +1071,35 @@ export class MuseumScene extends Phaser.Scene {
   private findClosestInteractable(): InteractableTarget | null {
     const candidates: Array<{ target: InteractableTarget; dist: number }> = [];
 
-    if (this.currentRoom === "hall") {
-      const wheelX = 26 * 16 + 8;
-      const wheelY = 7 * 16 + 8;
-      const wheelDist = Phaser.Math.Distance.Between(this.player.x, this.player.y, wheelX, wheelY);
-      if (wheelDist <= 58) {
-        candidates.push({ target: { kind: "roulette", x: wheelX, y: wheelY - 54 }, dist: wheelDist });
+    // Hub roulette & portals (always interactable when nearby)
+    const wheelX = 26 * 16 + 8;
+    const wheelY = 7 * 16 + 8;
+    const wheelDist = Phaser.Math.Distance.Between(this.player.x, this.player.y, wheelX, wheelY);
+    if (wheelDist <= 58) {
+      candidates.push({ target: { kind: "roulette", x: wheelX, y: wheelY - 54 }, dist: wheelDist });
+    }
+
+    for (const portal of this.roomPortals) {
+      const dist = Phaser.Math.Distance.Between(this.player.x, this.player.y, portal.doorX, portal.doorY);
+      if (dist <= 32) {
+        candidates.push({ target: { kind: "portal", portal, x: portal.doorX, y: portal.doorY - 30 }, dist });
       }
-      for (const portal of this.roomPortals) {
-        const dist = Phaser.Math.Distance.Between(this.player.x, this.player.y, portal.doorX, portal.doorY);
-        if (dist <= 30) {
-          candidates.push({ target: { kind: "portal", portal, x: portal.doorX, y: portal.doorY - 30 }, dist });
-        }
-      }
-    } else {
-      const returnPoint = this.getReturnPoint(this.currentRoom);
+    }
+
+    const outDist = Phaser.Math.Distance.Between(this.player.x, this.player.y, this.outsideDoor.x, this.outsideDoor.y);
+    if (outDist <= 32) {
+      candidates.push({ target: { kind: "outside", x: this.outsideDoor.x, y: this.outsideDoor.y - 26 }, dist: outDist });
+    }
+
+    const inDist = Phaser.Math.Distance.Between(this.player.x, this.player.y, this.insideDoor.x, this.insideDoor.y);
+    if (inDist <= 32) {
+      candidates.push({ target: { kind: "inside", x: this.insideDoor.x, y: this.insideDoor.y - 26 }, dist: inDist });
+    }
+
+    for (const roomId of ["informatique", "inventions", "pizza"] as const) {
+      const returnPoint = this.getReturnPoint(roomId);
       const dist = Phaser.Math.Distance.Between(this.player.x, this.player.y, returnPoint.x, returnPoint.y);
-      if (dist <= 30) {
+      if (dist <= 32) {
         candidates.push({ target: { kind: "return", x: returnPoint.x, y: returnPoint.y - 24 }, dist });
       }
     }
@@ -942,6 +1174,10 @@ export class MuseumScene extends Phaser.Scene {
       this.enterRoom(target.portal);
     } else if (target.kind === "return") {
       this.returnToHall();
+    } else if (target.kind === "outside") {
+      this.goOutside();
+    } else if (target.kind === "inside") {
+      this.goInside();
     } else {
       this.modalManager.showQuickGuide(true);
     }
@@ -949,8 +1185,36 @@ export class MuseumScene extends Phaser.Scene {
 
   private getReturnPoint(room: MuseumRoomPortal["id"]): { x: number; y: number } {
     if (room === "informatique") return { x: 13 * 16 + 8, y: 10 * 16 + 8 };
-    if (room === "inventions") return { x: 22 * 16 + 8, y: 18 * 16 + 8 };
+    if (room === "inventions") return { x: 22 * 16 + 8, y: 16 * 16 + 8 };
     return { x: 31 * 16 + 8, y: 10 * 16 + 8 };
+  }
+
+  private goOutside(): void {
+    if (this.transitioning) return;
+    this.transitioning = true;
+    this.currentRoom = "outside";
+    this.player.setVelocity(0, 0);
+    this.cameras.main.fadeOut(250, 20, 48, 32);
+    this.time.delayedCall(270, () => {
+      this.player.setPosition(22 * 16 + 8, 22 * 16 + 10);
+      this.cameras.main.fadeIn(350, 20, 48, 32);
+      this.showRoomNotice("JARDINS SOLARPUNK");
+      this.transitioning = false;
+    });
+  }
+
+  private goInside(): void {
+    if (this.transitioning) return;
+    this.transitioning = true;
+    this.currentRoom = "hall";
+    this.player.setVelocity(0, 0);
+    this.cameras.main.fadeOut(250, 12, 24, 20);
+    this.time.delayedCall(270, () => {
+      this.player.setPosition(22 * 16 + 8, 17 * 16 + 4);
+      this.cameras.main.fadeIn(350, 12, 24, 20);
+      this.showRoomNotice("HALL CENTRAL");
+      this.transitioning = false;
+    });
   }
 
   private spinRoomRoulette(): void {
@@ -1106,3 +1370,4 @@ export class MuseumScene extends Phaser.Scene {
     this.player.play(`player_walk_${this.facing}`, true);
   }
 }
+
