@@ -7,8 +7,11 @@
   function resolveGameUrl() {
     const params = new URLSearchParams(window.location.search);
     const fromQuery = params.get("gameUrl");
-    const fromRuntime = window.__MUSEUM_CONFIG__ && window.__MUSEUM_CONFIG__.gameUrl;
-    return fromQuery || fromRuntime || "http://localhost:8081";
+    const fromRuntime =
+      window.__MUSEUM_CONFIG__ &&
+      window.__MUSEUM_CONFIG__.gameUrl &&
+      window.__MUSEUM_CONFIG__.gameUrl.trim();
+    return fromQuery || fromRuntime || "/game/";
   }
 
   function applyGameLinks() {
