@@ -66,7 +66,8 @@ export interface Exhibit {
 export const MAP_CONFIG = {
 	TILE_SIZE: 16,
 	COLS: 45,
-	ROWS: 20,
+	INDOOR_ROWS: 20,
+	ROWS: 38,
 	CAMERA_ZOOM: 3,
 	PLAYER_SPEED: 88,
 	INTERACT_RADIUS: 28,

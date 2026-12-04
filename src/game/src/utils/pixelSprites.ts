@@ -51,6 +51,15 @@ export const TRIXEL_TILE_PALETTES: Record<
 	tile_solarpunk_floor: [0xe8e0cc, 0xf4efe2, 0xd8ceb6, 0xdfe9dc],
 	tile_water_0: [0x4ecdc4, 0x70ded6, 0x37b6ad, 0x9ef2ec],
 	tile_water_1: [0x37b6ad, 0x4ecdc4, 0x9ef2ec, 0x5ed7ce],
+	tile_grass_lush: [0x3b8c52, 0x4ca666, 0x2d7341, 0x62bd7b],
+	tile_grass_clover: [0x42995b, 0x56b370, 0x327d47, 0x8ee09e],
+	tile_garden_path: [0xd9c59a, 0xe8d8b5, 0xc2ab7e, 0xc9d49d],
+	tile_flower_bed_1: [0x3b7a4a, 0xfbbf24, 0x52b788, 0xc084fc],
+	tile_flower_bed_2: [0x356e43, 0xfb7185, 0x4ca666, 0x60a5fa],
+	tile_solar_panel: [0x1e3a8a, 0x2563eb, 0x172554, 0x60a5fa],
+	tile_hedge_lush: [0x1b4332, 0x2d6a4f, 0x143325, 0x40916c],
+	tile_museum_facade: [0xf4ead5, 0xdfd0b4, 0xc7b28a, 0x52b788],
+	tile_greenhouse_glass: [0x7dd3fc, 0xbae6fd, 0x38bdf8, 0xe0f2fe],
 };
 
 function drawPixelGrid(
@@ -118,28 +127,40 @@ function drawTrixelCell(
 	ctx.fill();
 }
 
-/** Draws a tile composed of crisp triangular facets (trixels). */
+/** Draws a tile tessellated with upright equilateral triangles (trixels). */
 function drawTrixelMosaicTile(
 	ctx: CanvasRenderingContext2D,
 	colors: [string, string, string, string],
-	cellSize = 16,
+	sideLength = 24,
 	tileSize = 64,
 ): void {
-	const count = Math.floor(tileSize / cellSize);
-	for (let row = 0; row < count; row++) {
-		for (let col = 0; col < count; col++) {
-			const idxA = (row * 2 + col) % colors.length;
-			const idxB = (row * 2 + col + 1) % colors.length;
-			const flip = (row + col) % 2 === 1;
-			drawTrixelCell(
-				ctx,
-				col * cellSize,
-				row * cellSize,
-				cellSize,
-				colors[idxA],
-				colors[idxB],
-				flip,
-			);
+	const s = sideLength;
+	const h = (s * Math.sqrt(3)) / 2;
+	const rows = Math.ceil(tileSize / h) + 1;
+	const cols = Math.ceil((tileSize * 2) / s) + 2;
+
+	for (let r = 0; r < rows; r++) {
+		const y0 = r * h;
+		const y1 = y0 + h;
+		const xOffset = r % 2 === 1 ? -s / 2 : 0;
+
+		for (let c = -1; c < cols; c++) {
+			const x = c * (s / 2) + xOffset;
+			const upright = (r + c + 100) % 2 === 0;
+			const idx = (r * 3 + c + 100) % colors.length;
+			ctx.fillStyle = colors[idx];
+			ctx.beginPath();
+			if (upright) {
+				ctx.moveTo(x + s / 2, y0);
+				ctx.lineTo(x + s, y1);
+				ctx.lineTo(x, y1);
+			} else {
+				ctx.moveTo(x, y0);
+				ctx.lineTo(x + s, y0);
+				ctx.lineTo(x + s / 2, y1);
+			}
+			ctx.closePath();
+			ctx.fill();
 		}
 	}
 }
@@ -486,6 +507,239 @@ function generateFloorAndWallTextures(scene: Phaser.Scene): void {
 		ctx.fillRect(2, 4, 12, 8);
 		ctx.fillStyle = "#52b788";
 		ctx.fillRect(3, 5, 10, 6);
+	});
+
+	// --- Solarpunk Outdoor Garden & Museum Exterior Tiles ---
+	createCanvasTexture(scene, "tile_grass_lush", 16, 16, (ctx) => {
+		ctx.fillStyle = "#3b8c52";
+		ctx.fillRect(0, 0, 16, 16);
+		ctx.fillStyle = "#4ca666";
+		ctx.fillRect(2, 2, 2, 3);
+		ctx.fillRect(10, 6, 2, 3);
+		ctx.fillRect(5, 12, 2, 2);
+		ctx.fillStyle = "#62bd7b";
+		ctx.fillRect(3, 2, 1, 2);
+		ctx.fillRect(11, 6, 1, 2);
+		ctx.fillStyle = "#2d7341";
+		ctx.fillRect(13, 12, 2, 2);
+		ctx.fillRect(7, 3, 1, 2);
+	});
+
+	createCanvasTexture(scene, "tile_grass_clover", 16, 16, (ctx) => {
+		ctx.fillStyle = "#42995b";
+		ctx.fillRect(0, 0, 16, 16);
+		ctx.fillStyle = "#56b370";
+		ctx.fillRect(2, 4, 3, 3);
+		ctx.fillRect(10, 10, 3, 3);
+		ctx.fillStyle = "#8ee09e";
+		ctx.fillRect(3, 5, 1, 1);
+		ctx.fillRect(11, 11, 1, 1);
+		// Tiny golden buttercups
+		ctx.fillStyle = "#ffd166";
+		ctx.fillRect(12, 3, 2, 2);
+		ctx.fillRect(4, 12, 2, 2);
+	});
+
+	createCanvasTexture(scene, "tile_garden_path", 16, 16, (ctx) => {
+		ctx.fillStyle = "#8ab17d";
+		ctx.fillRect(0, 0, 16, 16);
+		ctx.fillStyle = "#d9c59a";
+		ctx.fillRect(1, 1, 6, 6);
+		ctx.fillRect(9, 1, 6, 7);
+		ctx.fillRect(1, 9, 7, 6);
+		ctx.fillRect(10, 10, 5, 5);
+		ctx.fillStyle = "#efe3c6";
+		ctx.fillRect(2, 2, 4, 2);
+		ctx.fillRect(10, 2, 4, 2);
+		ctx.fillRect(2, 10, 4, 2);
+		ctx.fillStyle = "#bfa77a";
+		ctx.fillRect(1, 6, 6, 1);
+		ctx.fillRect(9, 7, 6, 1);
+	});
+
+	createCanvasTexture(scene, "tile_flower_bed_1", 16, 16, (ctx) => {
+		ctx.fillStyle = "#2f6b3f";
+		ctx.fillRect(0, 0, 16, 16);
+		ctx.fillStyle = "#52b788";
+		ctx.fillRect(1, 2, 4, 4);
+		ctx.fillRect(9, 8, 5, 5);
+		ctx.fillRect(3, 10, 4, 4);
+		// Marigolds & lavender
+		ctx.fillStyle = "#fbbf24";
+		ctx.fillRect(2, 2, 3, 3);
+		ctx.fillRect(11, 10, 3, 3);
+		ctx.fillStyle = "#fff7ed";
+		ctx.fillRect(3, 3, 1, 1);
+		ctx.fillStyle = "#c084fc";
+		ctx.fillRect(10, 2, 3, 4);
+		ctx.fillRect(4, 11, 2, 2);
+	});
+
+	createCanvasTexture(scene, "tile_flower_bed_2", 16, 16, (ctx) => {
+		ctx.fillStyle = "#2d633c";
+		ctx.fillRect(0, 0, 16, 16);
+		ctx.fillStyle = "#4ca666";
+		ctx.fillRect(2, 1, 5, 4);
+		ctx.fillRect(8, 9, 6, 5);
+		// Poppies & bluebells
+		ctx.fillStyle = "#fb7185";
+		ctx.fillRect(3, 2, 3, 3);
+		ctx.fillRect(10, 10, 3, 3);
+		ctx.fillStyle = "#60a5fa";
+		ctx.fillRect(11, 2, 3, 3);
+		ctx.fillRect(2, 10, 3, 3);
+		ctx.fillStyle = "#fef08a";
+		ctx.fillRect(4, 3, 1, 1);
+		ctx.fillRect(11, 11, 1, 1);
+	});
+
+	createCanvasTexture(scene, "tile_solar_panel", 16, 16, (ctx) => {
+		ctx.fillStyle = "#3b8c52";
+		ctx.fillRect(0, 0, 16, 16);
+		// Timber support stand
+		ctx.fillStyle = "#7c4d2b";
+		ctx.fillRect(3, 12, 2, 4);
+		ctx.fillRect(11, 12, 2, 4);
+		// Silver frame
+		ctx.fillStyle = "#cbd5e1";
+		ctx.fillRect(1, 2, 14, 11);
+		// Deep blue photovoltaic cells
+		ctx.fillStyle = "#172554";
+		ctx.fillRect(2, 3, 12, 9);
+		ctx.fillStyle = "#1e40af";
+		ctx.fillRect(2, 3, 5, 4);
+		ctx.fillRect(9, 3, 5, 4);
+		ctx.fillRect(2, 8, 5, 4);
+		ctx.fillRect(9, 8, 5, 4);
+		// Grid lines & sun reflection
+		ctx.fillStyle = "#93c5fd";
+		ctx.fillRect(7, 3, 1, 9);
+		ctx.fillRect(2, 7, 12, 1);
+		ctx.fillStyle = "#fef08a";
+		ctx.fillRect(3, 4, 2, 1);
+		ctx.fillRect(10, 9, 2, 1);
+	});
+
+	createCanvasTexture(scene, "tile_hedge_lush", 16, 16, (ctx) => {
+		ctx.fillStyle = "#1b4332";
+		ctx.fillRect(0, 0, 16, 16);
+		ctx.fillStyle = "#2d6a4f";
+		ctx.fillRect(1, 1, 14, 12);
+		ctx.fillStyle = "#40916c";
+		ctx.fillRect(2, 2, 5, 4);
+		ctx.fillRect(9, 3, 5, 4);
+		ctx.fillRect(4, 7, 7, 4);
+		// Tiny hedge blossoms
+		ctx.fillStyle = "#fde68a";
+		ctx.fillRect(4, 3, 2, 2);
+		ctx.fillRect(11, 8, 2, 2);
+	});
+
+	createCanvasTexture(scene, "tile_museum_facade", 16, 16, (ctx) => {
+		ctx.fillStyle = "#f4ead5";
+		ctx.fillRect(0, 0, 16, 12);
+		ctx.fillStyle = "#8c5a3c";
+		ctx.fillRect(0, 0, 2, 16);
+		ctx.fillRect(14, 0, 2, 16);
+		ctx.fillStyle = "#c7b28a";
+		ctx.fillRect(0, 12, 16, 4);
+		// Climbing ivy
+		ctx.fillStyle = "#2d6a4f";
+		ctx.fillRect(3, 0, 2, 9);
+		ctx.fillStyle = "#52b788";
+		ctx.fillRect(2, 2, 4, 3);
+		ctx.fillRect(10, 5, 4, 3);
+	});
+
+	createCanvasTexture(scene, "tile_greenhouse_glass", 16, 16, (ctx) => {
+		ctx.fillStyle = "#92623a";
+		ctx.fillRect(0, 0, 16, 16);
+		ctx.fillStyle = "#38bdf8";
+		ctx.fillRect(2, 2, 12, 12);
+		ctx.fillStyle = "#bae6fd";
+		ctx.fillRect(3, 3, 4, 9);
+		ctx.fillStyle = "#e0f2fe";
+		ctx.fillRect(4, 4, 2, 6);
+		ctx.fillStyle = "#52b788";
+		ctx.fillRect(8, 8, 5, 5);
+		ctx.fillStyle = "#ffd166";
+		ctx.fillRect(0, 0, 16, 2);
+	});
+
+	// Solarpunk Tree (24x32)
+	createCanvasTexture(scene, "prop_solar_tree", 24, 32, (ctx) => {
+		// Trunk
+		ctx.fillStyle = "#6a4129";
+		ctx.fillRect(9, 18, 6, 12);
+		ctx.fillStyle = "#8c5a3c";
+		ctx.fillRect(10, 19, 3, 10);
+		// Canopy shadow & layers
+		ctx.fillStyle = "#1b4332";
+		ctx.fillRect(3, 5, 18, 15);
+		ctx.fillRect(5, 2, 14, 18);
+		ctx.fillStyle = "#2d6a4f";
+		ctx.fillRect(4, 4, 16, 13);
+		ctx.fillStyle = "#52b788";
+		ctx.fillRect(6, 3, 12, 9);
+		ctx.fillStyle = "#95d5b2";
+		ctx.fillRect(8, 4, 6, 4);
+		// Golden bioluminescent blossoms
+		ctx.fillStyle = "#ffd166";
+		ctx.fillRect(6, 9, 2, 2);
+		ctx.fillRect(15, 7, 2, 2);
+		ctx.fillRect(11, 13, 2, 2);
+	});
+
+	// Solarpunk Fountain (32x32)
+	createCanvasTexture(scene, "prop_fountain", 32, 32, (ctx) => {
+		ctx.fillStyle = "#94a3b8";
+		ctx.fillRect(2, 10, 28, 18);
+		ctx.fillStyle = "#e2e8f0";
+		ctx.fillRect(4, 12, 24, 14);
+		ctx.fillStyle = "#2b9e96";
+		ctx.fillRect(5, 13, 22, 12);
+		ctx.fillStyle = "#4ecdc4";
+		ctx.fillRect(6, 14, 20, 10);
+		// Center pedestal & water spout
+		ctx.fillStyle = "#f4ead5";
+		ctx.fillRect(13, 8, 6, 12);
+		ctx.fillStyle = "#a8f5ef";
+		ctx.fillRect(14, 3, 4, 6);
+		ctx.fillRect(11, 5, 3, 2);
+		ctx.fillRect(18, 5, 3, 2);
+	});
+
+	// Solar Pergola (32x24)
+	createCanvasTexture(scene, "prop_pergola_solar", 32, 24, (ctx) => {
+		ctx.fillStyle = "#6a4129";
+		ctx.fillRect(2, 8, 3, 15);
+		ctx.fillRect(27, 8, 3, 15);
+		ctx.fillStyle = "#cbd5e1";
+		ctx.fillRect(1, 2, 30, 8);
+		ctx.fillStyle = "#1e3a8a";
+		ctx.fillRect(2, 3, 28, 6);
+		ctx.fillStyle = "#60a5fa";
+		ctx.fillRect(8, 3, 1, 6);
+		ctx.fillRect(16, 3, 1, 6);
+		ctx.fillRect(24, 3, 1, 6);
+		ctx.fillStyle = "#52b788";
+		ctx.fillRect(2, 10, 4, 5);
+		ctx.fillRect(26, 10, 4, 5);
+	});
+
+	// Micro Wind Turbine (24x32)
+	createCanvasTexture(scene, "prop_wind_turbine", 24, 32, (ctx) => {
+		ctx.fillStyle = "#cbd5e1";
+		ctx.fillRect(11, 12, 2, 18);
+		ctx.fillStyle = "#94a3b8";
+		ctx.fillRect(9, 28, 6, 3);
+		// Blades
+		ctx.fillStyle = "#f8fafc";
+		ctx.fillRect(11, 2, 2, 10);
+		ctx.fillRect(4, 10, 7, 2);
+		ctx.fillRect(13, 10, 7, 2);
+		ctx.fillStyle = "#34d399";
+		ctx.fillRect(10, 9, 4, 4);
 	});
 
 	// Potted plant (16x20)
