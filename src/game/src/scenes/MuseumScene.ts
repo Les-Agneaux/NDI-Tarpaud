@@ -64,17 +64,23 @@ export class MuseumScene extends Phaser.Scene {
   private progressBoard!: Phaser.Physics.Arcade.Image;
   private boardGems: Phaser.GameObjects.Rectangle[] = [];
   private wheelContainer!: Phaser.GameObjects.Container;
+  private wheelValueLabel!: Phaser.GameObjects.Text;
   private wheelSpinning = false;
   private transitioning = false;
-  private currentRoom: "hall" | MuseumRoomPortal["id"] | "outside" = "hall";
+  private currentRoom: "hall" | RoomId | "outside" = "hall";
   private readonly outsideDoor = { x: 22 * 16 + 8, y: 18 * 16 + 4 };
   private readonly insideDoor = { x: 22 * 16 + 8, y: 21 * 16 + 8 };
   private readonly roomPortals: MuseumRoomPortal[] = [
-    { id: "informatique", label: "NUMÉRIQUE", doorX: 17 * 16 + 8, doorY: 13 * 16 + 8, destX: 7 * 16 + 8, destY: 10 * 16 + 8, color: 0x38bdf8 },
-    { id: "energie", label: "ÉNERGIE", doorX: 19 * 16 + 8, doorY: 10 * 16 + 8, destX: 37 * 16 + 8, destY: 10 * 16 + 8, color: 0xfbbf24 },
-    { id: "vivant", label: "VIVANT", doorX: 22 * 16 + 8, doorY: 13 * 16 + 8, destX: 7 * 16 + 8, destY: 46 * 16 + 8, color: 0x34d399 },
-    { id: "architecture", label: "ARCHI", doorX: 25 * 16 + 8, doorY: 10 * 16 + 8, destX: 22 * 16 + 8, destY: 46 * 16 + 8, color: 0xc084fc },
+    { id: "vivant", label: "VIVANT", doorX: 17 * 16 + 8, doorY: 13 * 16 + 8, destX: 7 * 16 + 8, destY: 46 * 16 + 8, color: 0x34d399 },
+    { id: "architecture", label: "ARCHI", doorX: 22 * 16 + 8, doorY: 13 * 16 + 8, destX: 22 * 16 + 8, destY: 46 * 16 + 8, color: 0xc084fc },
     { id: "pizza", label: "PIZZAS", doorX: 27 * 16 + 8, doorY: 13 * 16 + 8, destX: 37 * 16 + 8, destY: 46 * 16 + 8, color: 0xfb923c },
+  ];
+  private readonly rouletteRooms: MuseumRoomPortal[] = [
+    { id: "informatique", label: "NUMÉRIQUE", doorX: 0, doorY: 0, destX: 7 * 16 + 8, destY: 10 * 16 + 8, color: 0x38bdf8 },
+    { id: "energie", label: "ÉNERGIE", doorX: 0, doorY: 0, destX: 37 * 16 + 8, destY: 10 * 16 + 8, color: 0xfbbf24 },
+    { id: "vivant", label: "VIVANT", doorX: 0, doorY: 0, destX: 7 * 16 + 8, destY: 46 * 16 + 8, color: 0x34d399 },
+    { id: "architecture", label: "ARCHI", doorX: 0, doorY: 0, destX: 22 * 16 + 8, destY: 46 * 16 + 8, color: 0xc084fc },
+    { id: "pizza", label: "PIZZAS", doorX: 0, doorY: 0, destX: 37 * 16 + 8, destY: 46 * 16 + 8, color: 0xfb923c },
   ];
 
   private colliders!: Phaser.Physics.Arcade.StaticGroup;
@@ -538,21 +544,71 @@ export class MuseumScene extends Phaser.Scene {
       rack.refreshBody();
     }
 
-    const extraPlants: Array<[number, number]> = [
-      [2, 40], [12, 40], [2, 51], [12, 51],
-      [17, 40], [27, 40], [32, 40], [42, 40],
-      [32, 51], [42, 51],
+    // Santé & Vivant themed props (lab desks & bio-tanks)
+    const labDesks: Array<[number, number]> = [
+      [2.5, 40],
+      [11.5, 40],
     ];
-    for (const [col, row] of extraPlants) {
-      const plant = this.colliders.create(col * T + 8, row * T + 6, "prop_plant") as Phaser.Physics.Arcade.Image;
-      plant.setSize(12, 10).setOffset(2, 8);
-      plant.setDepth(row * T + 8);
-      plant.refreshBody();
+    for (const [col, row] of labDesks) {
+      const desk = this.colliders.create(col * T + 8, row * T + 4, "prop_lab_desk") as Phaser.Physics.Arcade.Image;
+      desk.setSize(22, 10).setOffset(1, 5);
+      desk.setDepth(row * T + 8);
+      desk.refreshBody();
+    }
+
+    const bioTanks: Array<[number, number]> = [
+      [2, 51],
+      [12, 51],
+    ];
+    for (const [col, row] of bioTanks) {
+      const tank = this.colliders.create(col * T + 8, row * T + 4, "prop_bio_tank") as Phaser.Physics.Arcade.Image;
+      tank.setSize(12, 12).setOffset(2, 10);
+      tank.setDepth(row * T + 8);
+      tank.refreshBody();
+    }
+
+    // Architecture themed props (drafting tables & green-city models)
+    const draftingTables: Array<[number, number]> = [
+      [17.5, 40],
+      [26.5, 40],
+    ];
+    for (const [col, row] of draftingTables) {
+      const table = this.colliders.create(col * T + 8, row * T + 4, "prop_drafting_table") as Phaser.Physics.Arcade.Image;
+      table.setSize(22, 10).setOffset(1, 5);
+      table.setDepth(row * T + 8);
+      table.refreshBody();
+    }
+
+    const cityModels: Array<[number, number]> = [
+      [17.5, 51],
+      [26.5, 51],
+    ];
+    for (const [col, row] of cityModels) {
+      const model = this.colliders.create(col * T + 8, row * T + 4, "prop_city_model") as Phaser.Physics.Arcade.Image;
+      model.setSize(22, 10).setOffset(1, 5);
+      model.setDepth(row * T + 8);
+      model.refreshBody();
+    }
+
+    // Gastronomie & Pizzas themed props (brick pizza oven & checkered bistro tables)
+    const oven = this.colliders.create(37 * T + 8, 40 * T + 4, "prop_pizza_oven") as Phaser.Physics.Arcade.Image;
+    oven.setSize(20, 14).setOffset(2, 9);
+    oven.setDepth(40 * T + 8);
+    oven.refreshBody();
+
+    const bistroTables: Array<[number, number]> = [
+      [33.5, 46],
+      [41.5, 46],
+    ];
+    for (const [col, row] of bistroTables) {
+      const table = this.colliders.create(col * T, row * T + 4, "prop_bistro_table") as Phaser.Physics.Arcade.Image;
+      table.setSize(20, 10).setOffset(2, 5);
+      table.setDepth(row * T + 8);
+      table.refreshBody();
     }
 
     const extraBenches: Array<[number, number]> = [
       [22.5, 48.5],
-      [37.5, 45.5],
     ];
     for (const [col, row] of extraBenches) {
       const bench = this.colliders.create(col * T, row * T, "prop_bench") as Phaser.Physics.Arcade.Image;
@@ -601,6 +657,8 @@ export class MuseumScene extends Phaser.Scene {
     const pointer = this.add.triangle(wheelX, wheelY - (wheelRadius + 5), 0, 0, 8, 0, 4, 7, 0xf4ead5);
     pointer.setStrokeStyle(1.5, 0x4b3828).setDepth(31);
     this.addCrispLabel(wheelX, wheelY + wheelRadius + 8, "ROULETTE", "#f4ead5", "#244b3b", "7px").setDepth(31);
+    this.wheelValueLabel = this.addCrispLabel(wheelX, wheelY - wheelRadius - 14, "▶ TOURNER [E]", "#ffd166", "#1e293b", "7px")
+      .setDepth(32);
 
     // Archibald the Owl-Automaton Curator
     this.archibald = this.physics.add.sprite(22 * T + 8, 8 * T + 6, "archibald_0");
@@ -636,13 +694,13 @@ export class MuseumScene extends Phaser.Scene {
 
       const door = this.add.graphics().setPosition(portal.doorX, portal.doorY).setDepth(portal.doorY);
       door.fillStyle(0x244b3b, 1);
-      door.fillRoundedRect(-13, -22, 26, 42, 5);
+      door.fillRect(-13, -22, 26, 42);
       door.lineStyle(2, portal.color, 1);
-      door.strokeRoundedRect(-13, -22, 26, 42, 5);
+      door.strokeRect(-13, -22, 26, 42);
       door.fillStyle(portal.color, 0.9);
-      door.fillRoundedRect(-8, -17, 16, 32, 3);
+      door.fillRect(-8, -17, 16, 32);
       door.fillStyle(0xf4ead5, 1);
-      door.fillCircle(5, 1, 1.5);
+      door.fillRect(4, 0, 2, 3);
 
       const hit = this.add
         .rectangle(portal.doorX, portal.doorY, 30, 44, 0x000000, 0)
@@ -670,11 +728,11 @@ export class MuseumScene extends Phaser.Scene {
     });
     const outDoor = this.add.graphics().setPosition(this.outsideDoor.x, this.outsideDoor.y).setDepth(this.outsideDoor.y);
     outDoor.fillStyle(0x1b4332, 1);
-    outDoor.fillRoundedRect(-14, -18, 28, 32, 5);
+    outDoor.fillRect(-14, -18, 28, 32);
     outDoor.lineStyle(2, 0xffd166, 1);
-    outDoor.strokeRoundedRect(-14, -18, 28, 32, 5);
+    outDoor.strokeRect(-14, -18, 28, 32);
     outDoor.fillStyle(0x52b788, 0.92);
-    outDoor.fillRoundedRect(-9, -13, 18, 22, 3);
+    outDoor.fillRect(-9, -13, 18, 22);
     const outHit = this.add
       .rectangle(this.outsideDoor.x, this.outsideDoor.y, 32, 36, 0x000000, 0)
       .setDepth(this.outsideDoor.y + 2)
@@ -690,11 +748,11 @@ export class MuseumScene extends Phaser.Scene {
     // Outdoor return portal back inside the museum
     const inDoor = this.add.graphics().setPosition(this.insideDoor.x, this.insideDoor.y).setDepth(this.insideDoor.y);
     inDoor.fillStyle(0x244b3b, 0.95);
-    inDoor.fillRoundedRect(-14, -15, 28, 30, 5);
+    inDoor.fillRect(-14, -15, 28, 30);
     inDoor.lineStyle(2, 0xffd166, 1);
-    inDoor.strokeRoundedRect(-14, -15, 28, 30, 5);
+    inDoor.strokeRect(-14, -15, 28, 30);
     inDoor.fillStyle(0x4ecdc4, 0.85);
-    inDoor.fillRoundedRect(-9, -10, 18, 20, 3);
+    inDoor.fillRect(-9, -10, 18, 20);
     const inHit = this.add
       .rectangle(this.insideDoor.x, this.insideDoor.y, 32, 34, 0x000000, 0)
       .setDepth(this.insideDoor.y + 2)
@@ -707,16 +765,16 @@ export class MuseumScene extends Phaser.Scene {
     this.addCrispLabel(this.insideDoor.x, this.insideDoor.y + 20, "ENTRER AU MUSÉE", "#f4ead5", "#1b4332", "7px")
       .setDepth(this.insideDoor.y + 1);
 
-    // Return markers are placed inside each of the 5 themed exhibition rooms.
-    const returnPoints = (["informatique", "energie", "vivant", "architecture", "pizza"] as const).map((id) =>
+    // Return markers are placed only inside the 3 isolated galleries (Numérique & Énergie connect directly to the hall).
+    const returnPoints = (["vivant", "architecture", "pizza"] as const).map((id) =>
       this.getReturnPoint(id)
     );
     for (const point of returnPoints) {
       const marker = this.add.graphics().setPosition(point.x, point.y).setDepth(point.y);
       marker.fillStyle(0x244b3b, 0.95);
-      marker.fillRoundedRect(-12, -15, 24, 30, 4);
+      marker.fillRect(-12, -15, 24, 30);
       marker.lineStyle(2, 0x95d5b2, 1);
-      marker.strokeRoundedRect(-12, -15, 24, 30, 4);
+      marker.strokeRect(-12, -15, 24, 30);
       marker.lineStyle(2, 0xf4ead5, 1);
       marker.lineBetween(-5, 0, 5, 0);
       marker.lineBetween(1, -4, 5, 0);
@@ -1166,7 +1224,7 @@ export class MuseumScene extends Phaser.Scene {
       candidates.push({ target: { kind: "inside", x: this.insideDoor.x, y: this.insideDoor.y - 26 }, dist: inDist });
     }
 
-    for (const roomId of ["informatique", "energie", "vivant", "architecture", "pizza"] as const) {
+    for (const roomId of ["vivant", "architecture", "pizza"] as const) {
       const returnPoint = this.getReturnPoint(roomId);
       const dist = Phaser.Math.Distance.Between(this.player.x, this.player.y, returnPoint.x, returnPoint.y);
       if (dist <= 32) {
@@ -1294,8 +1352,9 @@ export class MuseumScene extends Phaser.Scene {
     this.wheelSpinning = true;
     this.player.setVelocity(0, 0);
     this.promptBubble.setVisible(false);
-    const selectedIndex = Phaser.Math.Between(0, this.roomPortals.length - 1);
-    const sectorDeg = 360 / this.roomPortals.length;
+    const rooms = this.rouletteRooms;
+    const selectedIndex = Phaser.Math.Between(0, rooms.length - 1);
+    const sectorDeg = 360 / rooms.length;
     const currentAngle = this.wheelContainer.angle;
     const desired = -(selectedIndex * sectorDeg + sectorDeg / 2);
     const correction = Phaser.Math.Wrap(desired - currentAngle, 0, 360);
@@ -1304,9 +1363,15 @@ export class MuseumScene extends Phaser.Scene {
       angle: currentAngle + 360 * 5 + correction,
       duration: 3600,
       ease: "Cubic.easeOut",
+      onUpdate: () => {
+        const norm = Phaser.Math.Wrap(-this.wheelContainer.angle, 0, 360);
+        const idx = Math.floor(norm / sectorDeg) % rooms.length;
+        this.wheelValueLabel.setText(`▶ ${rooms[idx].label}`);
+      },
       onComplete: () => {
         this.wheelSpinning = false;
-        this.enterRoom(this.roomPortals[selectedIndex]);
+        this.wheelValueLabel.setText(`★ ${rooms[selectedIndex].label}`);
+        this.enterRoom(rooms[selectedIndex]);
       },
     });
   }

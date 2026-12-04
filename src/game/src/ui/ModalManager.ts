@@ -258,9 +258,10 @@ export class ModalManager {
   /** Shows Archibald's 2-bubble welcome on first launch. */
   public showIntro(fromCanvas = true): void {
     let step = 0;
+    const futureTotal = this.callbacks.getExhibits().filter((e) => e.wing === "future").length;
     const bubbles = [
       "Hoo-hoo ! Bienvenue au Musée des Réussites de l'Humanité (2006–2046) ! Je suis Archibald, le hibou-automate conservateur de ces galeries.",
-      "À l'Ouest reposent nos fondations (2006–2026). À l'Est, l'horizon Solarpunk (2026–2046) s'efface peu à peu… Approchez des socles et répondez aux questions pour raviver les 5 mémoires du futur !",
+      `Explorez nos 5 salles thématiques (Numérique à l'Ouest, Énergie à l'Est, et Santé, Architecture & Pizzas via les portails ou la roulette) ainsi que nos Jardins Solarpunk au sud ! Répondez aux énigmes pour raviver les ${futureTotal} mémoires du futur.`,
     ];
 
     const renderStep = () => {
@@ -315,15 +316,15 @@ export class ModalManager {
     this.dialogContent.innerHTML = "";
     this.dialogContent.appendChild(
       this.buildHeader("Archibald — Conservateur du Musée", [
-        { text: `Aile 2006–2026 : ${pastDone}/${pastTotal}`, className: "past" },
-        { text: `Aile Solarpunk : ${futureDone}/${futureTotal}`, className: "future" },
+        { text: `Archives 2006–2025 : ${pastDone}/${pastTotal}`, className: "past" },
+        { text: `Mémoires Solarpunk : ${futureDone}/${futureTotal}`, className: "future" },
       ])
     );
 
     const msg =
       futureDone >= futureTotal
-        ? "Hoo-hoo ! Quelle merveilleuse lumière ! Grâce à vous, les cinq mémoires solarpunk brillent à nouveau et notre serre retrouve sa splendeur. Votre Certificat de Conservateur du Futur vous attend !"
-        : `Hoo-hoo ! Vous avez restauré ${futureDone} œuvre(s) solarpunk sur ${futureTotal} et consulté ${pastDone} archive(s) sur ${pastTotal}. Continuez d'explorer l'Aile Est ou utilisez le Guide rapide à tout moment !`;
+        ? `Hoo-hoo ! Quelle merveilleuse lumière ! Grâce à vous, les ${futureTotal} mémoires solarpunk brillent dans nos 5 galeries (Numérique, Énergie, Vivant, Architecture & Pizzas). Votre Certificat de Conservateur du Futur vous attend !`
+        : `Hoo-hoo ! Vous avez restauré ${futureDone} mémoire(s) solarpunk sur ${futureTotal} et consulté ${pastDone} archive(s) sur ${pastTotal}. Visitez les ailes Numérique & Énergie, prenez les portails du hall vers Vivant, Architecture & Pizzas, ou promenez-vous dans les Jardins Solarpunk au sud !`;
 
     this.dialogContent.appendChild(this.buildCuratorBox(msg));
 

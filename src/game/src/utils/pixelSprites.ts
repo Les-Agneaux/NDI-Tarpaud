@@ -64,6 +64,7 @@ export const TRIXEL_TILE_PALETTES: Record<
 	tile_floor_bio: [0xdbe7d5, 0xe9f2e4, 0xc7d9bf, 0xb8d4b0],
 	tile_floor_archi: [0xc98a63, 0xd69a74, 0xb57751, 0xe3b18d],
 	tile_floor_bistro: [0xf3e8d2, 0xd96b43, 0xe6d5b8, 0xc45833],
+	tile_rug_entry: [0x2d6a4f, 0x52b788, 0xffd166, 0x1b4332],
 };
 
 function drawPixelGrid(
@@ -710,6 +711,115 @@ function generateFloorAndWallTextures(scene: Phaser.Scene): void {
 		ctx.fillRect(11, 14, 1, 2);
 		ctx.fillStyle = "#fbbf24";
 		ctx.fillRect(4, 14, 5, 2);
+	});
+
+	// Santé & Vivant: Lab desk with microscope & vials (24x16)
+	createCanvasTexture(scene, "prop_lab_desk", 24, 16, (ctx) => {
+		ctx.fillStyle = "#6a4129";
+		ctx.fillRect(1, 7, 22, 8);
+		ctx.fillStyle = "#8c5a3c";
+		ctx.fillRect(2, 7, 20, 4);
+		ctx.fillStyle = "#4b2d1b";
+		ctx.fillRect(2, 11, 3, 5);
+		ctx.fillRect(19, 11, 3, 5);
+		// Microscope
+		ctx.fillStyle = "#cbd5e1";
+		ctx.fillRect(5, 2, 3, 5);
+		ctx.fillRect(4, 6, 6, 2);
+		ctx.fillStyle = "#38bdf8";
+		ctx.fillRect(6, 1, 2, 2);
+		// Glowing bio-vials
+		ctx.fillStyle = "#34d399";
+		ctx.fillRect(14, 3, 2, 4);
+		ctx.fillStyle = "#fb7185";
+		ctx.fillRect(18, 4, 2, 3);
+	});
+
+	// Santé & Vivant: Bio-aquarium / coral tank (16x24)
+	createCanvasTexture(scene, "prop_bio_tank", 16, 24, (ctx) => {
+		ctx.fillStyle = "#334155";
+		ctx.fillRect(2, 1, 12, 22);
+		ctx.fillStyle = "#0ea5e9";
+		ctx.fillRect(3, 3, 10, 15);
+		ctx.fillStyle = "#38bdf8";
+		ctx.fillRect(4, 4, 8, 12);
+		ctx.fillStyle = "#34d399";
+		ctx.fillRect(5, 11, 3, 5);
+		ctx.fillStyle = "#fb7185";
+		ctx.fillRect(9, 12, 2, 4);
+		ctx.fillStyle = "#e0f2fe";
+		ctx.fillRect(5, 6, 1, 2);
+		ctx.fillRect(9, 8, 1, 1);
+	});
+
+	// Architecture: Drafting table with Solarpunk blueprint (24x16)
+	createCanvasTexture(scene, "prop_drafting_table", 24, 16, (ctx) => {
+		ctx.fillStyle = "#7c4d2b";
+		ctx.fillRect(2, 10, 3, 6);
+		ctx.fillRect(19, 10, 3, 6);
+		ctx.fillStyle = "#b45309";
+		ctx.fillRect(1, 3, 22, 8);
+		ctx.fillStyle = "#1d4ed8";
+		ctx.fillRect(3, 4, 18, 6);
+		ctx.fillStyle = "#bfdbfe";
+		ctx.fillRect(5, 5, 10, 1);
+		ctx.fillRect(5, 7, 6, 2);
+		ctx.fillStyle = "#fde68a";
+		ctx.fillRect(17, 5, 2, 4);
+	});
+
+	// Architecture: Miniature green-building maquette (24x16)
+	createCanvasTexture(scene, "prop_city_model", 24, 16, (ctx) => {
+		ctx.fillStyle = "#52b788";
+		ctx.fillRect(1, 9, 22, 6);
+		ctx.fillStyle = "#2d6a4f";
+		ctx.fillRect(2, 13, 20, 2);
+		// Mini green towers
+		ctx.fillStyle = "#f4ead5";
+		ctx.fillRect(4, 4, 5, 7);
+		ctx.fillRect(11, 2, 6, 9);
+		ctx.fillStyle = "#38bdf8";
+		ctx.fillRect(12, 4, 4, 5);
+		ctx.fillStyle = "#52b788";
+		ctx.fillRect(4, 3, 5, 2);
+		ctx.fillRect(11, 1, 6, 2);
+		ctx.fillRect(18, 6, 3, 5);
+	});
+
+	// Gastronomie: Brick & solar-copper pizza oven (24x24)
+	createCanvasTexture(scene, "prop_pizza_oven", 24, 24, (ctx) => {
+		ctx.fillStyle = "#9a3412";
+		ctx.fillRect(2, 4, 20, 18);
+		ctx.fillStyle = "#c2410c";
+		ctx.fillRect(4, 2, 16, 18);
+		// Chimney
+		ctx.fillStyle = "#7c2d12";
+		ctx.fillRect(10, 0, 4, 4);
+		// Glowing oven arch
+		ctx.fillStyle = "#1e293b";
+		ctx.fillRect(7, 11, 10, 9);
+		ctx.fillStyle = "#f97316";
+		ctx.fillRect(8, 13, 8, 6);
+		ctx.fillStyle = "#fde047";
+		ctx.fillRect(10, 15, 4, 3);
+	});
+
+	// Gastronomie: Checkered bistro table with pizza (24x16)
+	createCanvasTexture(scene, "prop_bistro_table", 24, 16, (ctx) => {
+		ctx.fillStyle = "#6a4129";
+		ctx.fillRect(10, 10, 4, 6);
+		ctx.fillStyle = "#f8fafc";
+		ctx.fillRect(2, 4, 20, 7);
+		ctx.fillStyle = "#ef4444";
+		ctx.fillRect(2, 4, 5, 3);
+		ctx.fillRect(12, 4, 5, 3);
+		ctx.fillRect(7, 7, 5, 4);
+		ctx.fillRect(17, 7, 5, 4);
+		// Pixel pizza on plate
+		ctx.fillStyle = "#fbbf24";
+		ctx.fillRect(9, 5, 6, 4);
+		ctx.fillStyle = "#dc2626";
+		ctx.fillRect(10, 6, 4, 2);
 	});
 
 	createCanvasTexture(scene, "tile_solar_panel", 16, 16, (ctx) => {
