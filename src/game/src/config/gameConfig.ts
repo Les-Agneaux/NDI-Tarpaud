@@ -2,8 +2,8 @@ import Phaser from "phaser";
 
 export type ExhibitWing = "past" | "future";
 
-/** Stable identifiers for the three independently loaded exhibition rooms. */
-export type RoomId = "informatique" | "inventions" | "pizza";
+/** Stable identifiers for the five themed exhibition rooms (2006–2046). */
+export type RoomId = "informatique" | "energie" | "vivant" | "architecture" | "pizza";
 
 export interface MuseumRoomDefinition {
 	id: RoomId;
@@ -19,30 +19,43 @@ export interface MuseumRoomDefinition {
 export const MUSEUM_ROOMS: Record<RoomId, MuseumRoomDefinition> = {
 	informatique: {
 		id: "informatique",
-		title: "PROGRÈS INFORMATIQUES",
-		subtitle: "2006–2046 · Du numérique au Solarpunk",
-		accent: "#70b7d8",
-		description:
-			"Des premières révolutions numériques à un futur où la technologie soutient le vivant.",
-		spawn: { tileX: 3, tileY: 10 },
+		title: "NUMÉRIQUE & COMMUNS",
+		subtitle: "2006–2046 · De l'Open Source à la sobriété optique",
+		accent: "#38bdf8",
+		description: "L'évolution du logiciel libre, de la science ouverte et des datacenters frugaux.",
+		spawn: { tileX: 7, tileY: 10 },
 	},
-	inventions: {
-		id: "inventions",
-		title: "INVENTIONS LOUFOQUES",
-		subtitle: "Le génie humain… parfois discutable",
-		accent: "#c69be8",
-		description:
-			"Les inventions dont personne n'avait besoin, mais que quelqu'un a quand même fabriquées.",
-		spawn: { tileX: 3, tileY: 10 },
+	energie: {
+		id: "energie",
+		title: "ÉNERGIE & CLIMAT",
+		subtitle: "2006–2046 · Transition solaire & micro-réseaux",
+		accent: "#fbbf24",
+		description: "Du basculement renouvelable aux quartiers coopératifs à énergie positive.",
+		spawn: { tileX: 37, tileY: 10 },
+	},
+	vivant: {
+		id: "vivant",
+		title: "SANTÉ & VIVANT",
+		subtitle: "2006–2046 · Biotechnologies & océans régénérés",
+		accent: "#34d399",
+		description: "Comment la recherche ouverte et le biomimétisme ont soigné corps et écosystèmes.",
+		spawn: { tileX: 7, tileY: 46 },
+	},
+	architecture: {
+		id: "architecture",
+		title: "ARCHITECTURE & VILLES",
+		subtitle: "2006–2046 · Du béton aux façades vivantes",
+		accent: "#c084fc",
+		description: "L'essor des cités-jardins bioclimatiques, du bois local et du mycélium.",
+		spawn: { tileX: 22, tileY: 46 },
 	},
 	pizza: {
 		id: "pizza",
-		title: "MUSÉE DE LA PIZZA",
-		subtitle: "Science, tradition et débats culinaires",
-		accent: "#e9ad55",
-		description:
-			"Une exploration sérieuse d'un sujet qui mérite beaucoup trop de sérieux : la pizza.",
-		spawn: { tileX: 3, tileY: 10 },
+		title: "GASTRONOMIE & PIZZAS",
+		subtitle: "2006–2046 · Circuits courts & fours solaires",
+		accent: "#fb923c",
+		description: "De la pizza du codeur de minuit à la gastronomie locale zéro-déchet.",
+		spawn: { tileX: 37, tileY: 46 },
 	},
 };
 
@@ -67,7 +80,8 @@ export const MAP_CONFIG = {
 	TILE_SIZE: 16,
 	COLS: 45,
 	INDOOR_ROWS: 20,
-	ROWS: 38,
+	GARDEN_END_ROW: 38,
+	ROWS: 54,
 	CAMERA_ZOOM: 3,
 	PLAYER_SPEED: 88,
 	INTERACT_RADIUS: 28,

@@ -27,6 +27,12 @@ jobs:
         steps:
             - name: Checkout repository
               uses: actions/checkout@v4
+              with:
+                  fetch-depth: 0
+
+            - name: Compute commit-based version
+              id: version
+              run: echo "app_version=v$(git rev-list --count HEAD)-$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
 
             - name: Setup Node.js
               uses: actions/setup-node@v4
@@ -54,6 +60,12 @@ jobs:
         steps:
             - name: Checkout repository
               uses: actions/checkout@v4
+              with:
+                  fetch-depth: 0
+
+            - name: Compute commit-based version
+              id: version
+              run: echo "app_version=v$(git rev-list --count HEAD)-$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
 
             - name: Setup Node.js
               uses: actions/setup-node@v4
@@ -87,6 +99,12 @@ jobs:
         steps:
             - name: Checkout repository
               uses: actions/checkout@v4
+              with:
+                  fetch-depth: 0
+
+            - name: Compute commit-based version
+              id: version
+              run: echo "app_version=v$(git rev-list --count HEAD)-$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
 
             - name: Lowercase repository owner/name
               id: repo
@@ -138,6 +156,8 @@ jobs:
               with:
                   context: ./src/game
                   push: ${{ env.PUSH_IMAGES == 'true' }}
+                  build-args: |
+                      APP_VERSION=${{ steps.version.outputs.app_version }}
                   tags: ${{ steps.meta-game.outputs.tags }}
                   labels: ${{ steps.meta-game.outputs.labels }}
                   cache-from: type=gha,scope=game
